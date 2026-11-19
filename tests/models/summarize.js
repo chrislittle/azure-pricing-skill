@@ -22,13 +22,17 @@ function summarize(report, caseIds = cases.map(s => s.id)) {
     const unique = new Set(known.map(r => r.scenario));
     if (known.length !== unique.size || known.length !== trials.length) problems.push(`${id}: duplicate or unknown cases.`);
     const passed = known.filter(r => r.status === 'passed');
-    const failures = known.filter(r => r.status !== 'passed');
+    const unavailableCases = known.filter(r => r.status === 'unavailable');
+    const failures = known.filter(r => !['passed', 'unavailable'].includes(r.status));
     if (new Set(selectedCases).size !== selectedCases.length || selectedCases.some(c => !caseIds.includes(c))) problems.push(`${id}: duplicate or unknown planned cases.`);
     const missing = target.available ? selectedCases.filter(c => !unique.has(c)) : [];
     rows.push({
       model: id, name: target.name, internalOnly: !!target.internalOnly, preview: !!target.preview,
-      status: !target.available ? 'unavailable-to-runner' : missing.length ? 'incomplete' : failures.length ? 'needs-review' : 'passed-all-cases',
+      status: !target.available || (unavailableCases.length === selectedCases.length && !missing.length) ? 'unavailable-to-runner' :
+        missing.length ? 'incomplete' : failures.length || unavailableCases.length ? 'needs-review' : 'passed-all-cases',
       passed: passed.length, failed: failures.length, selectedCases, missing,
+      unavailableCases: unavailableCases.map(r => r.scenario),
+      availabilityErrors: [...new Set(unavailableCases.flatMap(r => r.errors.map(shareableError)))],
       reportsProduced: known.filter(r => r.totals).length,
       reportsPassingAllChecks: passed.filter(r => r.totals).length,
       correctlyStoppedWithoutReport: passed.filter(r => r.outcome === 'stopped-without-report').length,
@@ -37,7 +41,7 @@ function summarize(report, caseIds = cases.map(s => s.id)) {
     });
   }
   const available = rows.filter(r => r.status !== 'unavailable-to-runner');
-  const expected = available.reduce((sum, r) => sum + r.selectedCases.length, 0);
+  const expected = available.reduce((sum, r) => sum + r.selectedCases.length - r.unavailableCases.length, 0);
   const completed = available.reduce((sum, r) => sum + r.passed + r.failed, 0);
   const complete = !!report.completed && expected > 0 && completed === expected && !problems.length;
   return {
@@ -45,7 +49,9 @@ function summarize(report, caseIds = cases.map(s => s.id)) {
     status: complete ? 'completed' : 'incomplete', scope: report.scope, suiteHash: report.suiteHash,
     sdkVersion: report.sdkVersion, runtimeVersion: report.runtimeVersion,
     runtimeFingerprints: [...new Set(report.results.map(r => r.fingerprint).filter(Boolean))],
-    cases: caseIds, expectedConversations: expected, completedConversations: completed,
+    cases: caseIds, plannedConversations: rows.reduce((sum, r) => sum + r.selectedCases.length, 0),
+    unavailableConversations: rows.reduce((sum, r) => sum + r.unavailableCases.length, 0),
+    expectedConversations: expected, completedConversations: completed,
     passed: rows.reduce((sum, r) => sum + r.passed, 0), failed: rows.reduce((sum, r) => sum + r.failed, 0),
     unavailable: rows.filter(r => r.status === 'unavailable-to-runner').map(r => r.name),
     problems, models: rows,

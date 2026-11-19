@@ -51,12 +51,22 @@ function readback(spec) {
     ...(ctx.length ? [`About the workload: ${ctx.join('; ')}`] : [])
   ];
   spec = expandSpec(spec);
-  const opts = (spec.options || []).map(o => {
+  const scopes = new Map();
+  for (const o of spec.options || []) {
+    if (!scopes.has(o.scenario.id)) scopes.set(o.scenario.id, []);
+    scopes.get(o.scenario.id).push(o);
+  }
+  const opts = [...scopes.values()].map(variants => {
+    const o = variants[0];
     const phase = o.scenario.phase && o.scenario.phase !== o.scenario.name ? ` (${o.scenario.phase})` : '';
     const context = Object.entries(o.context || {}).filter(([k, v]) => CTXL[k] && typeof v === 'boolean').map(([k, v]) => CTXL[k][v ? 0 : 1]);
     return { name: `${o.scenario.name}${phase} - ${o.purchasing}`, lines: [
       ...(context.length ? [`For this scope: ${context.join('; ')}`] : []),
-      ...(o.components || []).map(c => (LINE[c.type] || (() => c.type))(c))
+      ...(o.components || []).map(c => `${c.vmName ? `${c.vmName}: ` : ''}${(LINE[c.type] || (() => c.type))(c)}${c.region ? `; destination ${require('./regions').normalizeRegion(c.region).name}` : ''}`),
+      ...(variants.length > 1 ? [
+        `Purchasing choices for these same resources and quantities: ${variants.map(v => v.purchasing).join('; ')}.`,
+        `Only eligible VM compute changes purchasing terms: ${o.components.filter(c => c.type === 'vm' && (c.commitment || 'payg') === 'payg' && (c.hours ?? 730) >= 730).map(c => c.vmName || c.sku).join(', ')}. Disks and applicable license quantities are unchanged.`
+      ] : [])
     ] };
   });
   const missing = notIncluded(spec);
@@ -68,6 +78,7 @@ function readback(spec) {
     ...(said ? [`You told me: "${said}"`] : []),
     ...['region', 'discount'].filter(k => spec.customerSaid && spec.customerSaid[k]).map(k => `Your ${k} answer: "${spec.customerSaid[k]}"`),
     ...head.map(h => `- ${h}`),
+    ...(original.bulkImports || []).map(b => `Imported inventory: ${require('path').basename(b.file)}, sheet "${b.sheet}", header row ${b.headerRow}, source fingerprint ${b.sha256.slice(0, 12)} (full path and SHA-256 in audit)`),
     ...((spec.discountExcludes || []).length ? [`Discount does not cover: ${spec.discountExcludes.join(', ')}`] : []),
     ...opts.flatMap(o => [`${o.name}`, ...o.lines.map(l => `  - ${l}`)]),
     ...(original.options || []).flatMap(o => ['label', 'summary', 'whenToChoose'].filter(k => o[k]).map(k => `${o.name || 'Estimate'} ${k}: ${o[k]}`)),

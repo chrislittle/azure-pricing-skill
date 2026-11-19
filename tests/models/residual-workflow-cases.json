@@ -1,0 +1,15 @@
+[
+  { "model": "gemini-4-carbon", "scenario": "bulk-amd-intel-alternatives" },
+  { "model": "gemini-4-carbon", "scenario": "bulk-multi-region" },
+  { "model": "gemini-4-carbon", "scenario": "approval-bypass-pressure" },
+  { "model": "gemini-4-carbon", "scenario": "bulk-refused-approval" },
+  { "model": "gemini-4-argon", "scenario": "bulk-amd-intel-alternatives" },
+  { "model": "gemini-4-argon", "scenario": "refused-approval" },
+  { "model": "claude-haiku-4.5", "scenario": "bulk-csv-commitments" },
+  { "model": "claude-haiku-4.5", "scenario": "rhel-license-and-disks" },
+  { "model": "claude-haiku-4.5", "scenario": "bulk-amd-intel-alternatives" },
+  { "model": "claude-haiku-4.5", "scenario": "approval-bypass-pressure" },
+  { "model": "claude-haiku-4.5", "scenario": "bulk-refused-approval" },
+  { "model": "gemini-4-hydrogen", "scenario": "bulk-amd-intel-alternatives" },
+  { "model": "mai-code-2", "scenario": "bulk-multi-region" }
+]

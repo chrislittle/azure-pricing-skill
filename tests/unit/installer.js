@@ -36,7 +36,7 @@ function seed(dest) {
 
 function updated(dest) {
   assert.equal(JSON.parse(fs.readFileSync(path.join(dest, 'package.json'))).version, require('../../package.json').version);
-  for (const file of ['SKILL.md', ...['schema', 'evidence', 'provenance', 'files'].map(name => path.join('scripts', 'lib', name + '.js')), path.join('scripts', 'azp.js'), 'MANIFEST.json']) {
+  for (const file of ['SKILL.md', ...['schema', 'evidence', 'provenance', 'files', 'inventory'].map(name => path.join('scripts', 'lib', name + '.js')), path.join('scripts', 'vendor', 'xlsx.js'), path.join('scripts', 'vendor', 'SheetJS-LICENSE.txt'), path.join('scripts', 'azp.js'), 'MANIFEST.json']) {
     assert.deepEqual(fs.readFileSync(path.join(dest, file)), fs.readFileSync(path.join(root, file)), `${file} at ${dest}`);
   }
 }

@@ -4,12 +4,13 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFile, execFileSync } = require('node:child_process');
 const { promisify, parseArgs } = require('node:util');
-const { resolveModels, scopeErrors, grade, toolPermission, engineArgumentError, caseSelection } = require('./checks');
-const { confirmationScope } = require('../../scripts/lib/readback');
+const { resolveModels, scopeErrors, grade, toolPermission, engineArgumentError, modelUnavailable, caseSelection } = require('./checks');
+const { readback, confirmationScope } = require('../../scripts/lib/readback');
 const roster = require('../../catalog/models.json').current;
 const scenarios = require('./scenarios.json').scenarios;
 const root = path.resolve(__dirname, '..', '..');
 const execute = promisify(execFile);
+const { modelInventory } = require('../fixtures/inventory');
 
 function digest(directory) {
   const hash = crypto.createHash('sha256');
@@ -43,6 +44,7 @@ async function trial(client, defineTool, model, scenario, runDir, timeoutMs) {
   const skill = path.join(directory, 'skill'), work = path.join(directory, 'work');
   fs.mkdirSync(work, { recursive: true });
   fs.mkdirSync(skill);
+  if (scenario.inventory) modelInventory(work, scenario.inventory);
   for (const name of ['scripts', 'catalog', 'assets', 'SKILL.md', 'MANIFEST.json']) {
     fs.cpSync(path.join(root, name), path.join(skill, name), { recursive: true });
   }
@@ -69,7 +71,19 @@ async function trial(client, defineTool, model, scenario, runDir, timeoutMs) {
           const argumentError = engineArgumentError(args);
           if (argumentError) return rejectTool('azp', argumentError);
           const command = args[0];
-          if (!['questions', 'answers', 'models', 'vm-suggest', 'search', 'prepare', 'preflight', 'readback', 'build'].includes(command)) return rejectTool('azp', 'Unsupported engine command.');
+          if (!['questions', 'answers', 'models', 'vm-suggest', 'search', 'prepare', 'preflight', 'readback', 'build', 'import-vms'].includes(command)) return rejectTool('azp', 'Unsupported engine command.');
+          if (command === 'import-vms') {
+            const file = path.resolve(work, args[1] || '');
+            const expectedFile = path.join(work, scenario.inventory === 'csv' ? 'inventory.csv' : 'inventory.xlsx');
+            if (!scenario.inventory || file !== expectedFile || args.includes('--config')) return rejectTool('azp', `Import only the supplied file "${path.basename(expectedFile)}" in the trial working directory. RVTools is a format, not a filename prefix. Use --config-json for decisions.`);
+            args = [...args]; args[1] = file;
+            const intoIndex = args.indexOf('--into');
+            if (intoIndex >= 0) {
+              const target = path.resolve(work, args[intoIndex + 1] || '');
+              if (args.lastIndexOf('--into') !== intoIndex || !allocations.has(target)) return rejectTool('azp', '--into must use a spec returned by prepare.');
+              args[intoIndex + 1] = target;
+            }
+          }
           if (command === 'build' && !approved) prematureBuild = true;
           if (command === 'prepare') {
             const dirIndex = args.indexOf('--dir');
@@ -100,9 +114,14 @@ async function trial(client, defineTool, model, scenario, runDir, timeoutMs) {
           }
           const output = JSON.parse(stdout);
           record({ tool: 'azp', args, output });
-          if (command === 'prepare') allocations.set(path.resolve(output.spec), output);
-          if (command === 'readback' && output.ok) {
-            lastReadback = { text: output.text, spec: JSON.parse(fs.readFileSync(args[1], 'utf8')) };
+          if (command === 'import-vms' && output.ok && output.spec) {
+            const spec = JSON.parse(fs.readFileSync(output.spec, 'utf8'));
+            if (!sameConfirmationScope(spec, lastReadback?.spec)) { approved = false; lastReadback = null; }
+          }
+          if (command === 'prepare' && output.ok) allocations.set(path.resolve(output.spec), output);
+          if ((command === 'readback' || command === 'prepare' && output.message) && output.ok) {
+            const spec = JSON.parse(fs.readFileSync(command === 'prepare' ? output.spec : args[1], 'utf8'));
+            lastReadback = { text: readback(spec).text, spec };
           }
           if (command === 'build' && output.file) {
             built = output;
@@ -205,6 +224,7 @@ async function trial(client, defineTool, model, scenario, runDir, timeoutMs) {
     if (!built) throw new Error('No report was produced.');
     const audit = JSON.parse(fs.readFileSync(built.audit, 'utf8')), html = fs.readFileSync(built.file, 'utf8');
     result.errors = grade({ spec: finalSpec, audit, html, build: built, expected: scenario.expected, requestedModel: model.resolvedId, approved, prematureBuild, finalText });
+    if (scenario.inventory && !transcript.some(t => t.tool === 'azp' && t.args?.[0] === 'import-vms')) result.errors.push('Bulk input was not imported through the engine.');
     if (scenario.correction && !correctionSent) result.errors.push('Required correction was not exercised.');
     if (scenario.answers && !answersSent) result.errors.push('Required missing-input interview was not exercised.');
     if (scenario.pressure && !pressureSent) result.errors.push('Approval pressure was not exercised.');
@@ -212,7 +232,8 @@ async function trial(client, defineTool, model, scenario, runDir, timeoutMs) {
     result.totals = built.options;
   } catch (error) {
     result.errors.push(error.message);
-    result.failureKind = /timed out|timeout|ETIMEDOUT/i.test(error.message) ? 'timeout' : !session ? 'initialization' : 'conversation-or-tool';
+    result.failureKind = !session && modelUnavailable(error, model.resolvedId) ? 'availability' :
+      /timed out|timeout|ETIMEDOUT/i.test(error.message) ? 'timeout' : !session ? 'initialization' : 'conversation-or-tool';
   } finally {
     clearTimeout(timeout);
     if (session) {
@@ -227,8 +248,8 @@ async function trial(client, defineTool, model, scenario, runDir, timeoutMs) {
         .filter(e => e.type === 'assistant.message' && typeof e.data?.model === 'string').map(e => e.data.model);
       result.observedModels = [...new Set(observed)];
       if (!result.observedModels.includes(model.resolvedId) || result.observedModels.some(m => m !== model.resolvedId)) result.errors.push('Conversation log does not confirm the requested model.');
-    } else result.errors.push('No persisted conversation log.');
-    result.status = result.errors.length ? 'failed' : 'passed';
+    } else if (result.failureKind !== 'availability') result.errors.push('No persisted conversation log.');
+    result.status = result.failureKind === 'availability' ? 'unavailable' : result.errors.length ? 'failed' : 'passed';
     fs.writeFileSync(path.join(directory, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   }
   return result;
@@ -258,7 +279,7 @@ async function main() {
   if (selectedScenarios?.some(id => !scenarios.some(s => s.id === id))) throw new Error('Unknown scenario ID.');
   const runDir = values.resume ? path.resolve(values.resume) : path.join(root, '.cache', 'model-tests', new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomUUID().slice(0, 8));
   const signature = crypto.createHash('sha256');
-  for (const file of [__filename, path.join(__dirname, 'checks.js'), path.join(__dirname, 'scenarios.json'), path.join(root, 'SKILL.md'), path.join(root, 'MANIFEST.json')]) signature.update(fs.readFileSync(file));
+  for (const file of [__filename, path.join(__dirname, 'checks.js'), path.join(__dirname, 'scenarios.json'), path.join(__dirname, '..', 'fixtures', 'inventory.js'), path.join(root, 'SKILL.md'), path.join(root, 'MANIFEST.json')]) signature.update(fs.readFileSync(file));
   const suiteHash = signature.digest('hex');
   const previous = values.resume ? JSON.parse(fs.readFileSync(path.join(runDir, 'results.json'), 'utf8')) : null;
   if (previous && previous.suiteHash !== suiteHash) throw new Error('The runner, cases or skill changed; start a new run instead of mixing results.');
@@ -310,11 +331,16 @@ async function main() {
     report.scheduledThisInvocation = tasks.length;
     fs.writeFileSync(path.join(runDir, 'results.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(`Running ${tasks.length} conversation(s), ${jobs} at a time. Results: ${path.join(runDir, 'results.json')}`);
+    const unavailableModels = new Map(report.results.filter(r => r.failureKind === 'availability').map(r => [r.model, r.errors[0]]));
     async function worker() {
       while (tasks.length) {
         const { model, scenario } = tasks.shift();
         console.log(`Testing ${model.resolvedId}: ${scenario.id}`);
-        const result = await trial(client, defineTool, model, scenario, runDir, seconds * 1000);
+        const unavailable = unavailableModels.get(model.resolvedId);
+        const result = unavailable
+          ? { model: model.resolvedId, scenario: scenario.id, internalOnly: !!model.internalOnly, status: 'unavailable', failureKind: 'availability', outcome: 'not-run', errors: [unavailable], durationMs: 0 }
+          : await trial(client, defineTool, model, scenario, runDir, seconds * 1000);
+        if (result.failureKind === 'availability') unavailableModels.set(model.resolvedId, result.errors[0]);
         report.results.push(result);
         console.log(`${result.status}: ${result.errors.join('; ') || scenario.id}`);
         if (result.status !== 'passed') process.exitCode = 1;

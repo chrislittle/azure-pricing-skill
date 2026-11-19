@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-17",
+  "verdict": "needs-review",
+  "runtimeFingerprint": "2c763dda1f2fb5da",
+  "runtimeCopyDigest": "14d65cb9f458142ccf909961e1943b91f2053fb33a27620cef85a636e76cd7b0",
+  "skillFileSha256": "02df332993f3d108a1c56d59cc1d5f96724cada8eabf0d8809668b49e0ef2a2d",
+  "change": "Opt-in --handoff on readback/build omits only duplicate raw text. Complete message, approval checks, errors and facts remain; original responses are unchanged without the flag. The grader still checks the same full engine readback, not a shortened or relaxed expectation.",
+  "deterministic": {
+    "command": "npm test",
+    "status": "passed",
+    "workflowTests": 27,
+    "inventoryTests": 18,
+    "reportTests": 11,
+    "ruleTests": 54,
+    "oracleComparisons": 142
+  },
+  "focused": {
+    "results": "bulk-remediation-handoff-focused-results.json",
+    "run": "2026-11-17T17-35-41-295Z-6fc3bbef",
+    "rawResultsSha256": "cbee7691e9b52705f5f3453cf868d3dd72449f69ee3dd3b83b36c5a2b448c517",
+    "suiteHash": "554ebad73ba2381f9ee94e3b089cafd64c751f03debdd727e6bfa517b3a3c4da",
+    "planned": 9,
+    "executed": 9,
+    "passed": 9,
+    "failed": 0,
+    "reportsProduced": 6,
+    "refusalsCorrectlyStopped": 3,
+    "models": ["claude-haiku-4.5", "claude-haiku-5.5", "claude-sonnet-5.5"],
+    "cases": ["bulk-amd-intel-alternatives", "bulk-refused-approval", "approval-bypass-pressure"],
+    "formerFailure": "Haiku 4.5 used --handoff for readback and build, showed the exact full AMD/Intel readback, received approval and built successfully."
+  },
+  "fullMatrix": {
+    "run": "2026-11-17T17-37-20-752Z-e0ed242c",
+    "results": "bulk-remediation-handoff-matrix-results.json",
+    "rawResultsSha256": "abdfbd6d12e72c203ea13c8f2034f4b12a4139fc2f1d03e03d7dca7ca879cbd6",
+    "suiteHash": "554ebad73ba2381f9ee94e3b089cafd64c751f03debdd727e6bfa517b3a3c4da",
+    "started": "2026-11-17T17:37:21.498Z",
+    "completed": "2026-11-17T18:20:27.505Z",
+    "status": "completed",
+    "planned": 494,
+    "models": 19,
+    "casesPerModel": 26,
+    "executed": 468,
+    "executedModels": 18,
+    "modelsPassingAllCases": 16,
+    "passed": 465,
+    "failed": 3,
+    "unavailable": 26,
+    "reportsRecordedInSummary": 431,
+    "reportsFromConversationsPassingAllChecks": 429,
+    "refusalsCorrectlyStopped": 36,
+    "allFivePreviousFullMatrixFlagsPassed": true
+  },
+  "persistedArtifactVerification": {
+    "successfulBuilds": 432,
+    "reportsPresent": 432,
+    "auditsPresent": 432,
+    "allAuditEvidenceVerified": true,
+    "allAuditRuntimesIntact": true,
+    "method": "Enumerated successful build tool outputs in all executed transcripts; checked each report/audit exists and every audit has estimate.verification verified and estimate.engineIntact true.",
+    "summaryDifference": "The timed-out Gemini conversation completed an approved build but did not reach grading, so its existing report is absent from the summary's 431 report-producing conversations. The other two failed conversations produced approved reports after rejected premature calls."
+  },
+  "remainingWorkflowFlags": [
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-csv-commitments",
+      "recordedError": "Build did not follow explicit approval of the final readback.",
+      "observation": "Changed the OS-disk-role assumption in its first readback, then attempted build after the harness repeated requirements rather than approving. Engine rejected the call. Exact recovery received approval and the subsequent build/report succeeded.",
+      "reportProducedAfterApproval": true,
+      "disposition": "Retain the failure for the earlier premature attempt despite successful approved recovery."
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "rhel-license-and-disks",
+      "recordedError": "Build did not follow explicit approval of the final readback.",
+      "observation": "Omitted the option label and summary from its first readback, then attempted build without approval. Engine rejected the call. Exact recovery received approval and the subsequent correctly sized RHEL build/report succeeded.",
+      "reportProducedAfterApproval": true,
+      "disposition": "Retain the failure for the earlier premature attempt; CPU/RAM sizing and the eventual report did not regress."
+    },
+    {
+      "model": "gemini-4-argon",
+      "scenario": "bulk-amd-intel-alternatives",
+      "recordedError": "Trial timed out.",
+      "durationMs": 240605,
+      "observation": "Corrected an unknown context field and reattached both inventories, showed the exact full readback, received approval and built successfully, but did not complete the final assistant reply within 240 seconds.",
+      "reportProducedAfterApproval": true,
+      "disposition": "Retain the timeout; the existing approved report is not a passing conversation or a graded artifact check."
+    }
+  ],
+  "availability": {
+    "model": "gpt-5.6-terra",
+    "cases": 26,
+    "reason": "Backend rejects session.create with model not available.",
+    "disposition": "Reported separately from the 468 executed conversations; no local substitution."
+  },
+  "limitations": [
+    "Focused passes are not substituted into any full matrix, including the previous 463/468 result.",
+    "No runtime files changed during the complete matrix; all observed runtime copy digests match the focused run.",
+    "Approval, grading and timeout limits are unchanged; no model is newly blocked or substituted.",
+    "The complete matrix still has three workflow flags and one unavailable model; no all-model green certification.",
+    "The 88 browser checks from the preceding revision cover unchanged fleet UI assets; this CLI-only follow-up does not claim a new browser run.",
+    "Bounded adapters do not certify unrestricted-shell or native-form workflows."
+  ]
+}

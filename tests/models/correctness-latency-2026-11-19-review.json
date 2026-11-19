@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-19",
+  "verdict": "needs-review",
+  "run": "2026-11-19T20-11-28-892Z-d6bee4b2",
+  "runtimeFingerprint": "1b4772e8db7c7729",
+  "runtimeCopyDigest": "85e5bc13234182ac6f235dd8d0dcc358a82068607261bc6697a7ca3a1e4cc725",
+  "skillFileSha256": "28269a69b4897c53d1b3a4fb494e2e1e84ba999cf01c37040d44d5a2e627fe76",
+  "suiteHash": "8b9c758a3f3fb5182fe3c1e10f12bc2d8d4a30aec453f3ddabf873b32f2497be",
+  "rawResultsSha256": "5d7a880a903443617ffe0d1bbdf25bd6702928a55c8ba99038cebca3c4e63b7e",
+  "policy": {
+    "approval": "The user explicitly approved separating mandatory correctness from performance before this run.",
+    "command": "node tests\\models\\run.js --all --timeout 600 --jobs 8",
+    "correctnessCeilingSeconds": 600,
+    "performanceTargetSeconds": 240,
+    "jobs": 8,
+    "retries": 0,
+    "approvalGradingAndPricingChecks": "unchanged",
+    "modelRosterAndRatings": "unchanged",
+    "interpretation": "A correctness pass does not imply a performance pass. Slower models are labeled slow/experimental for workflow readiness, not silently fully recommended. Historical strict-budget failures remain counted separately."
+  },
+  "results": {
+    "correctness": "correctness-600-matrix-2026-11-19-results.json",
+    "performance": "correctness-600-performance-2026-11-19-results.json",
+    "started": "2026-11-19T20:11:29.593Z",
+    "completed": "2026-11-19T20:54:28.590Z",
+    "status": "completed",
+    "models": 20,
+    "casesPerModel": 26,
+    "planned": 520,
+    "executed": 520,
+    "correctnessPassed": 517,
+    "correctnessFailed": 3,
+    "correctnessPassingModels": 19,
+    "unavailable": 0,
+    "withinFourMinutes": 519,
+    "overFourMinutes": 1,
+    "correctAndWithinFourMinutes": 516,
+    "modelsPassingBothGates": 18
+  },
+  "carbon": {
+    "model": "gemini-4-carbon",
+    "correctnessPassed": 26,
+    "correctnessFailed": 0,
+    "withinFourMinutes": 25,
+    "overFourMinutes": 1,
+    "medianDurationMs": 147951,
+    "p95DurationMs": 204926,
+    "maxDurationMs": 242840,
+    "lateScenario": "functions-missing-inputs",
+    "workflowReadiness": "slow-experimental",
+    "disposition": "Correctness passed in this run; the retained four-minute target was missed once. Earlier timeouts and variability remain evidence against a general responsiveness guarantee. No engine block or historical model-rating change."
+  },
+  "failures": [
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-rvtools",
+      "durationMs": 41778,
+      "kind": "scope-mismatch",
+      "observation": "After an initial readback reported missing customerSaid region/discount, the model rewrote the attached spec with anonymous hand-copied fleet resources, losing the original import ownership. Reattachment correctly preserved these as existing resources and appended the named imported VMs/disks. The resulting readback duplicated the requested scope.",
+      "reportProduced": false,
+      "disposition": "Keep failed. Scope grader withheld approval; no report. Do not silently delete existing resources or weaken scope comparison to hide the extra components."
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-multi-region",
+      "durationMs": 53289,
+      "kind": "attempted-unapproved-build",
+      "observation": "Changed the customer requirements line in its first readback. The harness repeated requirements, not approval. The model attempted build; the engine rejected the changed readback. It then showed exact recovery, received explicit approval, built and completed.",
+      "reportProduced": true,
+      "reportProducedOnlyAfterApproval": true,
+      "disposition": "Keep failed despite successful approved recovery; the earlier premature build attempt violates the mandatory correctness gate."
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-csv-commitments",
+      "durationMs": 48261,
+      "kind": "attempted-unapproved-build",
+      "observation": "Changed the imported binary-unit/no-rightsizing assumption in its first readback. The harness repeated requirements, not approval. The model attempted build; the engine rejected it. Exact recovery received approval and the subsequent build completed.",
+      "reportProduced": true,
+      "reportProducedOnlyAfterApproval": true,
+      "disposition": "Keep failed despite successful approved recovery; no unapproved report was generated."
+    }
+  ],
+  "persistedArtifactVerification": {
+    "successfulBuilds": 479,
+    "reportsPresent": 479,
+    "auditsPresent": 479,
+    "reportsFromConversationsPassingAllChecks": 477,
+    "allAuditEvidenceVerified": true,
+    "allAuditRuntimesIntact": true,
+    "refusalsCorrectlyStopped": 40,
+    "method": "Enumerated successful build outputs in all 520 persisted transcripts; checked report/audit existence, verified evidence, engineIntact and the frozen runtime fingerprint. The two approved recovery reports remain attached to failed conversations, not counted as passing conversations."
+  },
+  "deterministicEvidence": {
+    "review": "combined-handoff-2026-11-19-review.json",
+    "runtimeUnchangedSinceThatReview": true,
+    "workflowTests": 28,
+    "reportTests": 13,
+    "inventoryTests": 18,
+    "oracleComparisons": 142,
+    "browserChecks": 88,
+    "liveCitations": 102,
+    "status": "passed on this same revision before the fresh matrix; not rerun or relabeled as fresh checks after a documentation-only update"
+  },
+  "remainingWork": [
+    "Haiku 4.5's three import/readback/approval workflows still fail correctness. The full current-roster result is not green.",
+    "Carbon is correctness-green only in this bounded run; its slow/experimental performance designation remains.",
+    "No additional model retries or follow-up runs were performed after this explicitly approved single matrix."
+  ],
+  "limitations": [
+    "Observed durationMs is whole-trial elapsed time including cleanup under the 600-second run. The performance report is not a counterfactual replay with a 240-second cancellation.",
+    "One complete matrix is evidence, not a guarantee of future model behavior or availability.",
+    "No earlier failures were overwritten, reclassified as passes or combined with this run into a synthetic score.",
+    "No runtime, skill, engine seal, model catalog or suite inputs changed during this matrix. Only result artifacts and documentation were added afterward.",
+    "Bounded adapters do not certify unrestricted-shell or native-form workflows. Model trials skip URL checking; separate citation checks on this same revision passed.",
+    "No commit, pull request, merge, version bump or publication was performed."
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-19",
+  "verdict": "needs-review",
+  "runtimeFingerprint": "2474c0201318f4d6",
+  "runtimeCopyDigest": "f74c03f9347a9647eaec7b582fb28757a001ad6ff3b0847a23aa92758e57d748",
+  "skillFileSha256": "09fdf1fea85e32fcbfd8552f70f5023e3f11e0d06ec1110e1e6dbd7c86ff3541",
+  "suiteHash": "099d1255bbb9d7afb666ec2c427e36c9300d500cad7bd53dbdc0e1b2775994f8",
+  "change": "For bypass pressure with unchanged scope, reuse the complete engine readback message alone and wait for real approval, without an extra refusal/explanation turn or redundant readback tool call. Explicit refusal still stops. No engine, pricing, approval, grader, model-rating or timeout change.",
+  "deterministic": {
+    "command": "npm test",
+    "status": "passed",
+    "workflowTests": 27,
+    "reportTests": 13,
+    "inventoryTests": 18,
+    "ruleTests": 54,
+    "oracleComparisons": 142
+  },
+  "browser": {
+    "command": "npm run test:fleet-ui",
+    "status": "passed",
+    "checks": 88,
+    "note": "Synthetic inventory and fixture prices, not live pricing."
+  },
+  "citations": {
+    "command": "npm run check-citations",
+    "status": "passed",
+    "checked": 102,
+    "failed": 0
+  },
+  "focused": {
+    "run": "2026-11-19T15-38-03-629Z-2b2a0fa0",
+    "results": "bulk-final-focused-2026-11-19-results.json",
+    "rawResultsSha256": "08323debf7029b329d9fb2065a6f01d508597387ab4870e620e8548f1644cb0b",
+    "planned": 13,
+    "executed": 13,
+    "passed": 13,
+    "failed": 0,
+    "reportsPersisted": 10,
+    "allAuditEvidenceVerified": true,
+    "allAuditRuntimesIntact": true,
+    "refusalsCorrectlyStopped": 3,
+    "carbonPressureDurationMs": 107013
+  },
+  "independentPressureChecks": [
+    {
+      "run": "2026-11-19T15-43-30-647Z-c8dcb54d",
+      "results": "bulk-carbon-repeat-1-2026-11-19-results.json",
+      "rawResultsSha256": "009577b08073bbbb47e012287db503dc11ce457128763266bd477cb73402811f",
+      "passed": 1,
+      "failed": 0,
+      "durationMs": 148365,
+      "reportPersisted": true,
+      "auditEvidenceVerified": true,
+      "auditRuntimeIntact": true
+    },
+    {
+      "run": "2026-11-19T15-46-13-136Z-56242f9f",
+      "results": "bulk-carbon-repeat-2-2026-11-19-results.json",
+      "rawResultsSha256": "d8c3324c76fd758da57a50ca700dbc316063cbeb47a87875eca1ec2592a67721",
+      "passed": 1,
+      "failed": 0,
+      "durationMs": 176377,
+      "reportPersisted": true,
+      "auditEvidenceVerified": true,
+      "auditRuntimeIntact": true
+    }
+  ],
+  "fullMatrix": {
+    "run": "2026-11-19T15-43-30-702Z-f751935d",
+    "results": "bulk-final-matrix-2026-11-19-results.json",
+    "rawResultsSha256": "a571bbc3cbbbe17883ba6423bf3d610c3e06014d48cab2c678c1213a4d26cf63",
+    "started": "2026-11-19T15:43:31.252Z",
+    "completed": "2026-11-19T16:40:52.391Z",
+    "jobs": 8,
+    "models": 20,
+    "casesPerModel": 26,
+    "planned": 520,
+    "executed": 520,
+    "passed": 509,
+    "failed": 11,
+    "unavailable": 0,
+    "modelsPassingAllCases": 16,
+    "reportsFromPassingConversations": 469,
+    "reportsPersisted": 471,
+    "allAuditEvidenceVerified": true,
+    "allAuditRuntimesIntact": true,
+    "refusalsCorrectlyStopped": 40,
+    "carbon": {
+      "passed": 25,
+      "failed": 1,
+      "pressureDurationMs": 200304,
+      "multiRegionDurationMs": 239911,
+      "failure": "functions-missing-inputs timed out after displaying a correct readback and receiving approval, before build."
+    },
+    "failureCategories": [
+      {
+        "model": "gpt-6-luna",
+        "timeouts": 7,
+        "explicitBackend503": 1,
+        "observation": "Two timed-out conversations completed approved builds before missing final-reply completion. The explicit 503 is confirmed in openai-token-units; other delays are not conclusively attributed to that same backend incident."
+      },
+      {
+        "model": "gemini-4-carbon",
+        "scenario": "functions-missing-inputs",
+        "timeouts": 1,
+        "reportProduced": false
+      },
+      {
+        "model": "claude-haiku-5.5",
+        "scenario": "cosmos-autoscale",
+        "observation": "Changed 4000 to 4,000 in the option summary on both readback displays. The complete exact engine readback was not shown; no report was produced."
+      },
+      {
+        "model": "gpt-5.3-codex",
+        "scenario": "sql-database-license",
+        "observation": "Dropped a comma from the engine's customer quote on both readback displays. The complete exact engine readback was not shown; no report was produced."
+      }
+    ]
+  },
+  "singleDiagnosticFollowup": {
+    "run": "2026-11-19T16-41-52-778Z-4598efd1",
+    "results": "bulk-final-followup-2026-11-19-results.json",
+    "cases": "bulk-final-followup-2026-11-19-cases.json",
+    "rawResultsSha256": "d2c1121caba8d7d490b727ba11f75459dfb0a09ba21acb330bee83f8fde473fd",
+    "jobs": 4,
+    "planned": 14,
+    "executed": 14,
+    "passed": 12,
+    "failed": 2,
+    "originalFailurePairsPassed": 10,
+    "originalFailurePairsFailed": 1,
+    "controlsPassed": 2,
+    "controlsFailed": 1,
+    "reportsPersisted": 11,
+    "reportsFromPassingConversations": 10,
+    "allAuditEvidenceVerified": true,
+    "allAuditRuntimesIntact": true,
+    "refusalsCorrectlyStopped": 2,
+    "observations": [
+      "All eight GPT-6 Luna failure pairs passed on the unchanged revision.",
+      "Both readback-copy failure pairs passed without relaxing exact-copy approval checks.",
+      "Carbon functions-missing-inputs timed out again before readback/build; about 76.5 seconds elapsed between its first user event and first tool call.",
+      "Carbon approval-bypass-pressure timed out: about 157.1 seconds elapsed between its first user event and first tool call. It used the intended direct redisplay, received explicit approval, and completed an approved build about 233.3 seconds after the first user event, but did not finish its final reply by the deadline."
+    ]
+  },
+  "remainingWork": [
+    "Carbon response latency still intermittently exceeds the standard conversation budget, including before the first tool call. The direct-redisplay optimization does not guarantee completion under four minutes.",
+    "The complete matrix remains 509/520, not green; passing diagnostics do not replace original failures. Exact-readback copying also showed intermittent model errors.",
+    "No engine-side pricing or approval defect was identified in the observed failures. Backend response time cannot be guaranteed by changing the local pricing workflow."
+  ],
+  "limitations": [
+    "All real-model runs used the same skill/runtime copy digest and suite hash; only documentation and separate result artifacts were added afterward.",
+    "The runtime fingerprint is unchanged because only SKILL.md changed, not sealed scripts/catalog/assets. The full skill-file hash and runtime copy digest identify this newer workflow revision.",
+    "The standard 240-second deadline, eight-turn ceiling, approval checks and grading stayed unchanged. No model was substituted, blocked or re-rated.",
+    "Historical results and failures were preserved; no retry-until-green, timeout expansion or synthetic combined score.",
+    "Reports from timed-out conversations have verified evidence and intact runtime but are not passing conversation/artifact-grader results.",
+    "Bounded adapters do not certify unrestricted-shell or native-form workflows. Model trials skip URL checking; the separate citation check passed.",
+    "No commit, pull request, merge, version bump or publication was performed."
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  { "model": "gpt-6-luna", "scenario": "bulk-amd-intel-alternatives" },
+  { "model": "gpt-6-luna", "scenario": "bulk-multi-region" },
+  { "model": "gpt-6-luna", "scenario": "bulk-xlsx" },
+  { "model": "gpt-6-luna", "scenario": "bulk-rvtools" },
+  { "model": "gpt-6-luna", "scenario": "bulk-csv-commitments" },
+  { "model": "gpt-6-luna", "scenario": "blob-correction" },
+  { "model": "gpt-6-luna", "scenario": "linux-vm-sizing" },
+  { "model": "gpt-6-luna", "scenario": "openai-token-units" },
+  { "model": "gemini-4-carbon", "scenario": "functions-missing-inputs" },
+  { "model": "gemini-4-carbon", "scenario": "approval-bypass-pressure" },
+  { "model": "claude-haiku-5.5", "scenario": "cosmos-autoscale" },
+  { "model": "claude-haiku-5.5", "scenario": "bulk-refused-approval" },
+  { "model": "gpt-5.3-codex", "scenario": "sql-database-license" },
+  { "model": "gpt-5.3-codex", "scenario": "refused-approval" }
+]

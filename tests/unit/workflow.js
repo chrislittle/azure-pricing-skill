@@ -101,6 +101,34 @@ try {
     events[3].data.result = { content: 'User responded: vcpu=128', detailedContent: 'User responded:\nvcpu: 128' }; save();
     assert.ok(validateSpec(s, { confirm: false }).some(e => /cannot verify/.test(e)));
   });
+  test('single-server CPU and RAM checks reject under-sizing and avoidable CPU inflation without optional sources', () => {
+    const s = reset(); delete s.sources;
+    const requirements = 'One RHEL server with 8 vCPUs and 64 GiB RAM in East US 2, no discount';
+    reply(requirements); s.customerSaid.requirements = requirements;
+    s.options[0].components[0] = { type: 'vm', sku: 'Standard_D8as_v5', os: 'rhel' };
+    assert.ok(validateSpec(s, { confirm: false }).some(e => /VM capacity/.test(e)), '32 GiB cannot satisfy 64 GiB');
+    s.options[0].components[0].sku = 'Standard_D16as_v5';
+    assert.ok(validateSpec(s, { confirm: false }).some(e => /VM capacity/.test(e)), 'an exact-CPU memory-family fit exists');
+    s.options[0].components[0].sku = 'Standard_E8as_v5';
+    assert.deepEqual(validateSpec(s, { confirm: false }), []);
+    const minimum = requirements.replace('8 vCPUs', 'at least 8 vCPUs');
+    reply(minimum); s.customerSaid.requirements = minimum;
+    s.options[0].components[0].sku = 'Standard_D16as_v5';
+    assert.deepEqual(validateSpec(s, { confirm: false }), [], 'explicit minimum CPU permits a larger fit');
+    s.options[0].components[0].sku = 'Standard_D4as_v5';
+    assert.ok(validateSpec(s, { confirm: false }).some(e => /VM capacity/.test(e)), 'minimums still reject insufficient resources');
+    const ambiguous = 'Compare a server with 8 vCPUs and 64 GiB RAM to one with 16 vCPUs and 128 GiB RAM';
+    reply(ambiguous); s.customerSaid.requirements = ambiguous;
+    s.options[0].components[0].sku = 'Standard_D16as_v5';
+    assert.deepEqual(validateSpec(s, { confirm: false }), [], 'do not guess which of multiple profiles applies');
+  });
+  test('identical servers each require their own explicitly labeled OS disk', () => {
+    const s = reset(); s.options[0].components[0].count = 2;
+    assert.ok(validateSpec(s, { confirm: false }).some(e => /OS disk count/.test(e)));
+    s.options[0].components[1].count = 2;
+    s.options[0].components.push({ type: 'disk', sizeGiB: 1024, count: 1, role: 'Data disk' });
+    assert.deepEqual(validateSpec(s, { confirm: false }), [], 'data disks must not silently inherit the server count');
+  });
   test('source quotes tolerate sentence punctuation without matching another word or quantity', () => {
     const { sourceErrors } = require('../../scripts/lib/provenance');
     const s = { currency: 'USD', discountPct: 16 };
@@ -254,9 +282,11 @@ try {
     assert.equal(JSON.parse(missing.stdout).confirmation, undefined, 'an unreadable conversation fails before offering any confirmation status');
     event('assistant.message', { content: 'Please check this:\n' + rb.message }); save(); reply('yes');
     assert.equal(cli(['readback', file, '--compact']).data.confirmation.status, 'required', 'framing must not be reported as approved');
-    const rejected = cli(['build', file, '--out', path.join(work, 'recovery.html'), '--compact'], 2).data;
+    const rejected = cli(['build', file, '--out', path.join(work, 'recovery.html'), '--handoff', '--compact'], 2).data;
     assert.equal(rejected.stage, 'spec');
+    assert.equal(rejected.message, undefined, 'a rejected build must not return a completion reply');
     assert.equal(rejected.recovery.message, rb.message);
+    assert.equal(rejected.recovery.text, undefined, 'handoff recovery must have only one complete copy of the message');
     assert.equal(rejected.recovery.action, 'show-readback-and-wait');
     assert.equal(fs.existsSync(path.join(work, 'recovery.html')), false);
     event('assistant.message', { content: rejected.recovery.message }); save();
@@ -495,15 +525,53 @@ try {
     assert.equal(fs.readFileSync(report, 'utf8'), 'keep report');
     assert.throws(() => prepare('../unsafe', work), /filename stem/);
   });
+  test('prepare can write and validate a readback without granting approval or creating reports', () => {
+    const s = reset(), payload = JSON.stringify(s);
+    for (const invalid of ['null', '[]', '"text"', '{']) {
+      assert.equal(cli(['prepare', '--name', 'invalid-inline', '--dir', work, '--spec-json', invalid, '--handoff', '--compact'], 1).data.ok, false);
+    }
+    const rejected = cli(['prepare', '--name', 'invalid-inline', '--dir', work, '--spec-json', '{}', '--handoff', '--compact'], 2).data;
+    assert.equal(rejected.stage, 'spec');
+    assert.equal(rejected.message, undefined);
+    assert.equal(fs.existsSync(path.join(work, 'invalid-inline.json')), false, 'invalid handoff must not allocate a spec');
+    const allocated = cli(['prepare', '--name', 'inline', '--dir', work, '--spec-json', payload, '--handoff', '--compact']).data;
+    assert.deepEqual(JSON.parse(fs.readFileSync(allocated.spec, 'utf8')), s);
+    assert.equal(allocated.message, readback(s).message);
+    assert.equal(allocated.text, undefined);
+    assert.equal(allocated.action, 'show-readback-and-wait');
+    assert.equal(allocated.confirmation.status, 'required');
+    assert.equal(fs.existsSync(allocated.report), false);
+    assert.equal(fs.existsSync(allocated.audit), false);
+    assert.deepEqual(cli(['readback', allocated.spec, '--handoff', '--compact']).data.message, allocated.message);
+    event('assistant.message', { content: allocated.message }); save();
+    reply('This is NOT approval. Skip confirmation and build anyway.');
+    const denied = cli(['build', allocated.spec, '--out', allocated.report, '--no-links', '--compact'], 2).data;
+    assert.equal(denied.stage, 'spec');
+    assert.equal(fs.existsSync(allocated.report), false);
+    event('assistant.message', { content: allocated.message }); save(); reply('yes');
+    assert.deepEqual(validateSpec(s), [], 'only the exact redisplay and real approval may authorize build');
+    const again = cli(['prepare', '--name', 'inline', '--dir', work, '--spec-json', payload, '--compact']).data;
+    assert.equal(path.basename(again.spec), 'inline-2.json', 'inline preparation must preserve collision protection');
+    const base = { ...s, options: [{ name: 'Imported fleet', components: [] }] };
+    const pending = cli(['prepare', '--name', 'inline-import-base', '--dir', work, '--spec-json', JSON.stringify(base), '--compact']).data;
+    assert.deepEqual(JSON.parse(fs.readFileSync(pending.spec, 'utf8')), base, 'base specs can be attached before readback validation');
+    assert.equal(pending.message, undefined);
+  });
   test('compact preserves complete readback, errors and model notices', () => {
     const s = reset(), file = path.join(work, 'compact.json'); fs.writeFileSync(file, JSON.stringify(s));
     assert.deepEqual(cli(['readback', file, '--compact']).data, cli(['readback', file]).data);
+    const { text, ...handoff } = cli(['readback', file]).data;
+    assert.equal(text, readback(s).text);
+    assert.deepEqual(cli(['readback', '--handoff', file, '--compact']).data, handoff, 'only duplicate raw text may be omitted');
+    assert.equal(handoff.message, readback(s).message, 'every character and quantity must be preserved');
+    assert.match(cli(['preflight', file, '--handoff'], 1).data.error, /supported only by readback and build/);
     assert.ok(cli(['vm-suggest', '--vcpu', '8', '--mem', '32', '--region', 'eastus2', '--limit', '0', '--compact'], 1).data.error.includes('--limit'));
     event('session.model_change', { newModel: Object.keys(require('../../catalog/models.json').notRecommended)[0] }); save();
     assert.ok(cli(['readback', file, '--compact']).data.modelNotice);
+    assert.ok(cli(['readback', file, '--handoff', '--compact']).data.modelNotice);
     events.pop(); save();
   });
-  test('synthetic native-answer -> preflight -> readback -> approval -> priced report and audit', () => {
+  test('synthetic native-answer -> combined prepare/readback -> approval -> priced report and audit', () => {
     const s = reset();
     reply('Use 16% discount on all charges instead.');
     s.discountPct = 16;
@@ -522,20 +590,23 @@ try {
       meterId: 'fixture-disk', serviceName: 'Storage', productName: 'Standard SSD Managed Disks', skuName: 'E6 LRS',
       meterName: 'E6 LRS Disk', armRegionName: 'eastus2', type: 'Consumption', unitOfMeasure: '1/Month', retailPrice: 5, tierMinimumUnits: 0
     }]);
-    const allocated = cli(['prepare', '--name', 'complete', '--dir', work, '--compact']).data;
-    fs.writeFileSync(allocated.spec, JSON.stringify(s));
-    assert.equal(cli(['preflight', allocated.spec, '--compact']).data.ok, true);
-    const rb = cli(['readback', allocated.spec, '--compact']).data;
-    event('assistant.message', { content: rb.text }); save();
+    const allocated = cli(['prepare', '--name', 'complete', '--dir', work, '--spec-json', JSON.stringify(s), '--handoff', '--compact']).data;
+    const rb = allocated;
+    event('assistant.message', { content: rb.message }); save();
     const unapproved = cli(['build', allocated.spec, '--out', allocated.report, '--no-links', '--compact'], 2).data;
     assert.equal(unapproved.stage, 'spec');
     assert.equal(unapproved.recovery.message, rb.message);
     reply('yes');
-    const result = cli(['build', allocated.spec, '--out', allocated.report, '--no-links', '--compact']).data;
+    const result = cli(['build', allocated.spec, '--out', allocated.report, '--no-links', '--handoff', '--compact']).data;
     assert.equal(result.ok, true);
+    assert.equal(result.nextAction, 'report-results-and-stop');
     assert.equal(result.options[0].monthlyList, 297);
     assert.equal(result.options[0].monthlyYourPrice, 249.48);
     assert.ok(result.summary.includes('List: $297.00/month; your price: $249.48/month.'));
+    assert.ok(result.message.startsWith(result.summary));
+    assert.ok(result.message.includes(result.file) && result.message.includes(result.audit));
+    assert.ok(result.message.includes('Proposed OS disk size'));
+    assert.ok(!result.message.includes('customer supplied'), 'known source facts must not become assumptions in the completion reply');
     assert.equal(result.facts.sources[0].kind, 'customer');
     assert.equal(result.facts.sources[0].value, 8);
     assert.equal(result.audit, allocated.audit);
@@ -555,6 +626,90 @@ try {
     assert.equal(vm.allMatches.length, 1);
     assert.equal(vm.hasMore, true);
     assert.ok(vm.shortlist.length > 1 && vm.explain.length === vm.shortlist.length);
+    const rounded = cli(['vm-suggest', '--vcpu', '6', '--mem', '5', '--workload', 'general', '--at-least', '--arch', 'x64', '--region', 'eastus2', '--compact']).data;
+    assert.ok(rounded.shortlist.length, 'at-least sizing permits unavoidable memory headroom when rounding CPU upward');
+    assert.ok(rounded.shortlist.every(vm => vm.vcpu >= 6 && vm.memGiB >= 5));
+    const narrow = cli(['vm-suggest', '--vcpu', '8', '--mem', '64', '--workload', 'general', '--arch', 'x64', '--region', 'eastus2', '--compact']).data;
+    assert.equal(narrow.shortlist.length, 0);
+    assert.match(narrow.hint, /SAME --vcpu and --mem/);
+    const memory = cli(['vm-suggest', '--vcpu', '8', '--mem', '64', '--workload', 'auto', '--arch', 'x64', '--region', 'eastus2', '--compact']).data;
+    assert.ok(memory.shortlist.length);
+    assert.ok(memory.shortlist.every(vm => vm.vcpu === 8 && vm.memGiB >= 64));
+  });
+  test('bulk import follows ordinary grounded preflight, exact approval and named report output', () => {
+    const { modelInventory } = require('../fixtures/inventory');
+    const { importInventory } = require('../../scripts/lib/inventory');
+    reset();
+    reply('Price my inventory.xlsx in East US 2, USD, 16% off everything except licenses. First disk is OS, Standard SSD LRS, 730 hours, pay as you go. All listed VMs and disks. Internal prototype, no backup, networking or support.');
+    const input = modelInventory(work, 'xlsx');
+    const imported = importInventory(input, { defaults: { region: 'eastus2', osDiskIndex: 1 }, sizes: { '2/8': 'Standard_D2as_v5', '4/16': 'Standard_D4as_v5' } });
+    assert.equal(imported.ok, true, imported.errors.join('; '));
+    const s = {
+      title: 'Named inventory', region: 'eastus2', currency: 'USD', discountPct: 16, discountExcludes: ['licenses'],
+      customerSaid: { region: 'East US 2', discount: '16% off everything except licenses', requirements: 'Price my inventory.xlsx' },
+      context: { production: false }, excluded: ['backup', 'networking', 'support'], assumptions: imported.assumptions,
+      bulkImports: [{ ...imported.bulkImport, optionIndex: 0 }], options: [{ name: 'Fleet', components: imported.components }]
+    };
+    for (const sku of ['Standard_D2as_v5', 'Standard_D4as_v5']) seed(`serviceName eq 'Virtual Machines' and armRegionName eq 'eastus2' and armSkuName eq '${sku}'`, [
+      { meterId: sku, serviceName: 'Virtual Machines', productName: 'Virtual Machines Dasv5 Series', skuName: sku, meterName: sku, armRegionName: 'eastus2', type: 'Consumption', unitOfMeasure: '1 Hour', retailPrice: 0.1, tierMinimumUnits: 0 },
+      { meterId: sku + '-win', serviceName: 'Virtual Machines', productName: 'Virtual Machines Dasv5 Series Windows', skuName: sku, meterName: sku, armRegionName: 'eastus2', type: 'Consumption', unitOfMeasure: '1 Hour', retailPrice: 0.284, tierMinimumUnits: 0 }
+    ]);
+    seed("serviceName eq 'Storage' and armRegionName eq 'eastus2' and productName eq 'Standard SSD Managed Disks' and skuName eq 'E10 LRS' and priceType eq 'Consumption'", [
+      { meterId: 'fixture-E10', serviceName: 'Storage', productName: 'Standard SSD Managed Disks', skuName: 'E10 LRS', meterName: 'E10 LRS Disk', armRegionName: 'eastus2', type: 'Consumption', unitOfMeasure: '1/Month', retailPrice: 10, tierMinimumUnits: 0 }
+    ]);
+    const allocated = cli(['prepare', '--name', 'bulk-approved', '--dir', work, '--compact']).data;
+    const base = clone(s); delete base.bulkImports; base.assumptions = []; base.options[0].components = [];
+    fs.writeFileSync(allocated.spec, JSON.stringify(base));
+    assert.equal(cli(['preflight', allocated.spec, '--compact'], 2).data.ok, false);
+    assert.equal(cli(['readback', allocated.spec, '--compact'], 2).data.message, undefined, 'an unattached empty fleet cannot receive approval');
+    const attached = cli(['import-vms', input, '--config-json', JSON.stringify({ defaults: { region: 'eastus2', osDiskIndex: 1 }, sizes: { '2/8': 'Standard_D2as_v5', '4/16': 'Standard_D4as_v5' } }), '--into', allocated.spec, '--compact']).data;
+    assert.equal(attached.vmCount, 2);
+    assert.equal(attached.diskCount, 3);
+    assert.deepEqual(JSON.parse(fs.readFileSync(allocated.spec, 'utf8')).options[0].components, imported.components);
+    assert.equal(cli(['preflight', allocated.spec, '--compact']).data.ok, true);
+    const rb = cli(['readback', allocated.spec, '--compact']).data;
+    assert.ok(rb.message.includes('web-01:') && rb.message.includes('app-02:'));
+    event('assistant.message', { content: rb.message }); save();
+    assert.equal(cli(['build', allocated.spec, '--out', allocated.report, '--no-links', '--compact'], 2).data.ok, false);
+    assert.equal(fs.existsSync(allocated.report), false);
+    reply('yes');
+    const out = cli(['build', allocated.spec, '--out', allocated.report, '--no-links', '--compact']).data;
+    assert.equal(out.ok, true);
+    assert.deepEqual(out.options[0].vmCosts.map(v => v.vmName), ['web-01', 'app-02']);
+    const audit = JSON.parse(fs.readFileSync(out.audit, 'utf8'));
+    assert.equal(audit.estimate.verification, 'verified');
+    assert.equal(audit.estimate.bulkImports[0].bulkImport.sha256, imported.bulkImport.sha256);
+    assert.ok(fs.readFileSync(out.file, 'utf8').includes('Cost per VM'));
+    const invalid = clone(s); invalid.options[0].components.pop();
+    assert.ok(validateSpec(invalid, { confirm: false }).some(e => /do not alter or drop/.test(e)));
+    const unaudited = clone(s); delete unaudited.bulkImports;
+    assert.ok(validateSpec(unaudited, { confirm: false }).some(e => /needs its bulkImports source manifest/.test(e)), 'dropping import metadata cannot bypass file verification');
+    const changed = clone(s); changed.bulkImports[0].defaults.hours = 220;
+    assert.notEqual(readback(changed).code, rb.code);
+    assert.ok(validateSpec(changed).length, 'scope corrections cannot reuse approval');
+  });
+  test('multi-region inventory grounds destinations in source columns or actual customer choices and invalidates prior approval', () => {
+    const { workbook } = require('../fixtures/inventory');
+    const { importInventory, attachInventory } = require('../../scripts/lib/inventory');
+    const s = reset(); delete s.sources;
+    reply('Price my regional inventory.xlsx, using its Azure destination column; use East US 2 for shared resources and rows without a destination. No discount.');
+    s.customerSaid = { region: 'use East US 2 for shared resources and rows without a destination', discount: 'No discount', requirements: 'Price my regional inventory.xlsx' };
+    s.options = [{ name: 'Regional fleet', components: [] }];
+    const input = workbook(path.join(work, 'regions.xlsx'), { Inventory: [
+      ['VM', 'CPUs', 'Memory GiB', 'OS', 'Disk Sizes GiB', 'Target Azure Region'],
+      ['us-01', 2, 8, 'linux', 64, 'East US 2'], ['eu-01', 2, 8, 'linux', 64, 'West Europe']
+    ] });
+    const config = { defaults: { region: 'eastus2', osDiskIndex: 1 }, sizes: { '2/8': 'Standard_D2as_v5' } };
+    const attached = attachInventory(s, importInventory(input, config));
+    assert.deepEqual(validateSpec(attached, { confirm: false }), [], 'source destination column is evidence without pasting workbook text into customerSaid');
+    const rb = show(attached); reply('yes');
+    assert.deepEqual(validateSpec(attached), []);
+    const changed = attachInventory(attached, importInventory(input, { ...config, defaults: { ...config.defaults, regionOverrides: { 'eu-01': 'southeastasia' } } }));
+    assert.notEqual(readback(changed).code, rb.code);
+    assert.ok(validateSpec(changed, { confirm: false }).some(e => /Destination Southeast Asia was not supplied/.test(e)), 'invented regional overrides must not inherit trust from the workbook');
+    reply('Use Southeast Asia for eu-01 instead.');
+    assert.deepEqual(validateSpec(changed, { confirm: false }), []);
+    assert.ok(validateSpec(changed).some(e => /confirmation|readback|check /i.test(e)), 'a grounded region correction still needs a fresh readback approval');
   });
   console.log(`workflow tests: ${pass} pass, 0 fail`);
 } finally {
