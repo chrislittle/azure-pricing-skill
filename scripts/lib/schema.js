@@ -3,7 +3,7 @@
 // what to ask a customer, and sensible defaults. Used by `azp questions` and spec validation.
 const S = {
   vm: { label: 'Virtual machine', fields: {
-    sku: { req: true, ask: 'Do not ask for a SKU. Ask vCPU, memory, workload type; then run `azp vm-suggest`.' },
+    sku: { req: true, ask: 'Do not ask for a SKU. Ask vCPU, memory, workload type; then run `azp vm-suggest --workload auto` with those exact requirements. Check both returned vcpu and memGiB; do not double CPU to obtain memory or choose a smaller-memory SKU.' },
     os: { def: 'linux', enum: ['linux', 'windows', 'windows-ahb', 'rhel', 'rhel-byos', 'sles'], ask: 'Which operating system? If Windows: do you own Windows Server licenses with Software Assurance? If Red Hat: do you already have Red Hat subscriptions?' },
     count: { def: 1, ask: 'How many identical servers?' },
     hours: { def: 730, ask: 'Does it run all the time, or only part of the day? (730 hours = always on)' },
@@ -258,8 +258,23 @@ function groundingErrors(spec) {
   if (!regionStated && !deferred && !placeWords.length) errs.push(`The person never named ${name} or a location that maps to it. Ask which region (or where their users are).`);
   // The quoted region must not name a different region than the one priced.
   const saidR = String(said.region || '').toLowerCase();
-  const named = Object.values(REG).map(n => n.toLowerCase()).filter(n => new RegExp(`(^|[^a-z])${n.replace(/\s+/g, '\\s*')}([^a-z]|$)`).test(saidR)).sort((a, b) => b.length - a.length)[0];
-  if (named && named !== name) errs.push(`The person said "${said.region}" but the spec prices ${name}. Use the region they asked for.`);
+  const named = Object.values(REG).map(n => n.toLowerCase()).filter(n => new RegExp(`(^|[^a-z])${n.replace(/\s+/g, '\\s*')}([^a-z]|$)`).test(saidR)).sort((a, b) => b.length - a.length);
+  if (named.length && !named.includes(name)) errs.push(`The person said "${said.region}" but the spec prices ${name}. Use the region they asked for.`);
+  const destinations = [...new Set((spec.options || []).flatMap(o => o.components || []).map(c => c.region).filter(Boolean))];
+  for (const destination of destinations) {
+    let r;
+    try { r = require('./regions').normalizeRegion(destination); } catch (_) { continue; }
+    if (r.code === code || deferred || user.includes(r.code) || user.includes(r.name.toLowerCase())) continue;
+    const sourceAssignments = [];
+    for (const record of Array.isArray(spec.bulkImports) ? spec.bulkImports : []) {
+      try {
+        const imported = require('./inventory').importInventory(record.file, record);
+        if (imported.ok) for (const vm of imported.vms) if (vm.region === r.code && vm.regionSource === 'destination column') sourceAssignments.push({ optionIndex: record.optionIndex, vmName: vm.vmName });
+      } catch (_) { /* Source validation reports unreadable or invalid inventory records separately. */ }
+    }
+    const fromSource = (spec.options || []).every((o, optionIndex) => (o.components || []).filter(c => c.region === destination).every(c => c.vmName && sourceAssignments.some(s => s.optionIndex === optionIndex && s.vmName === c.vmName)));
+    if (!fromSource) errs.push(`Destination ${r.name} was not supplied by the person or a destination-region column. Ask for the region assignment; do not infer it from VM names or source sites.`);
+  }
   return errs;
 }
 
@@ -272,6 +287,7 @@ function validateSpec(spec, opts = {}) {
   for (const key of ['assumptions', 'excluded', 'nextSteps', 'discountExcludes']) if (spec[key] != null && (!Array.isArray(spec[key]) || spec[key].some(v => typeof v !== 'string'))) errs.push(`${key} must be an array of strings.`);
   for (const key of ['replacedSizes', 'discountExcludes']) if (spec[key] != null && !Array.isArray(spec[key])) return [`${key} must be an array.`];
   if (spec.declined != null && !Array.isArray(spec.declined)) return ['declined must be an array.'];
+  errs.push(...require('./inventory').inventoryErrors(spec));
   errs.push(...groundingErrors(spec));
   if (groundingErrors.status !== 'verified') errs.push(...sourceErrors(spec, null));
   for (const [i, d] of (spec.declined || []).entries()) {
@@ -283,12 +299,16 @@ function validateSpec(spec, opts = {}) {
   else if (typeof spec.discountPct !== 'number' || !Number.isFinite(spec.discountPct) || spec.discountPct < 0 || spec.discountPct >= 100) errs.push('"discountPct" must be a number from 0 to 99.99 (for example 16 for 16 percent, 0 for none).');
   const said = spec.customerSaid || {};
   const fake = /assum|not (been )?(specified|provided|stated|given|mentioned)|unspecified|default|\bn\/a\b|\bunknown\b|\btbd\b|placeholder/i;
+  if (/\.(xlsx|csv|tsv)\b/i.test(String(said.requirements || '')) && (spec.options || []).some(o => o.components.some(c => c.type === 'vm')) && !spec.bulkImports) errs.push('A file-based VM request needs its bulkImports source manifest. Run import-vms with the resolved decisions and --into <prepared spec.json>; do not drop the import metadata to bypass source verification.');
   for (const k of ['region', 'discount', 'requirements']) if (said[k] && fake.test(String(said[k])) && !quoteVerbatim(said[k])) errs.push(`"customerSaid.${k}" is an assumption, not the person's words ("${said[k]}"). STOP and ask them.`);
   if (!said.region || String(said.region).trim().length < 3) errs.push('Missing "customerSaid.region": quote the person\'s own words about the region. If they have not told you, STOP and ask them; do not assume a region.');
   const hasSource = quote => Array.isArray(spec.sources) && spec.sources.some(s => s && s.kind === 'customer' && s.customerSaid === quote);
   if (!said.discount || (String(said.discount).trim().length < 2 && !hasSource(said.discount))) errs.push('Missing "customerSaid.discount": quote the person\'s own words about their discount (for example "16% off list" or "no discount"). If they have not told you, STOP and ask them; do not assume.');
   if (!said.requirements || (String(said.requirements).trim().length < 3 && !hasSource(said.requirements))) errs.push('Missing "customerSaid.requirements": quote what the person told you about size and usage (CPU/memory, capacity, volumes, hours). If they have not told you, STOP and ask them.');
   if (!Array.isArray(spec.options) || !spec.options.length) errs.push('Missing "options" array.');
+  (spec.options || []).forEach((o, i) => {
+    if (!o.components.length) errs.push(`options[${i}] has no components to price. For a bulk base spec, run import-vms with resolved decisions and --into <prepared spec.json> before preflight/readback. Do not confirm or build an empty fleet.`);
+  });
   if (spec.compare != null && (typeof spec.compare !== 'object' || Array.isArray(spec.compare) ||
       ('commitments' in spec.compare && typeof spec.compare.commitments !== 'boolean'))) errs.push('compare must be an object with a boolean commitments field, for example {"commitments":true}.');
   const contexts = [['context', spec.context], ...(spec.options || []).map((o, i) => [`options[${i}].context`, o.context])];
@@ -323,12 +343,49 @@ function validateSpec(spec, opts = {}) {
       if (f.req && c[k] == null && !(k === 'gbSeconds')) errs.push(`options[${i}].components[${j}] (${c.type}): missing "${k}".`);
       if (f.enum && c[k] != null && !f.enum.includes(c[k])) errs.push(`options[${i}].components[${j}] (${c.type}): "${k}" must be one of ${f.enum.join(', ')}.`);
     }
-    for (const k of Object.keys(c)) if (!['type', 'label'].includes(k) && !s.fields[k]) errs.push(`options[${i}].components[${j}] (${c.type}): unknown field "${k}".`);
+    for (const k of Object.keys(c)) if (!['type', 'label', ...(['vm', 'disk'].includes(c.type) ? ['vmName', 'region'] : [])].includes(k) && !s.fields[k]) errs.push(`options[${i}].components[${j}] (${c.type}): unknown field "${k}".`);
+    if (c.region != null) {
+      try { require('./regions').normalizeRegion(c.region); } catch (e) { errs.push(`options[${i}].components[${j}]: ${e.message}`); }
+    }
+    if (c.vmName != null && (typeof c.vmName !== 'string' || !c.vmName.trim() || (c.count ?? 1) !== 1)) errs.push(`options[${i}].components[${j}]: vmName must be a nonempty name and named resources must have count 1.`);
     if (c.type === 'openai') for (const field of ['inputTokens', 'cachedInputTokens', 'outputTokens']) {
       if (c[field] != null && (!Number.isSafeInteger(c[field]) || c[field] < 0)) errs.push(`options[${i}].components[${j}].${field} must be a non-negative integer of actual tokens per month, not millions.`);
     }
   }));
   const tokenComponents = (spec.options || []).flatMap(o => o.components).filter(c => c.type === 'openai');
+  // Only diagnose one unambiguous server profile; inventory and multi-scope sizing have their own checks.
+  const singleVMs = (spec.options || []).flatMap(o => o.components).filter(c => c.type === 'vm');
+  if (!spec.bulkImports && spec.options?.length === 1 && singleVMs.length === 1) {
+    const osDisks = spec.options[0].components.filter(c => c.type === 'disk' && /\b(?:OS|boot|operating system)\s+disk\b/i.test(c.role || ''));
+    if (osDisks.length === 1 && (osDisks[0].count ?? 1) < (singleVMs[0].count ?? 1)) {
+      errs.push(`The OS disk count (${osDisks[0].count ?? 1}) is below the server count (${singleVMs[0].count ?? 1}). Each VM needs its own OS disk; set the OS disk component count for every server, not just one. Data disk counts remain separate.`);
+    }
+    const text = String(said.requirements || '');
+    const cpu = [...text.matchAll(/\b(?:(at least|minimum)\s+)?(\d+)\s+vcpus?\b/gi)];
+    const memory = [...text.matchAll(/\b(\d+(?:\.\d+)?)\s+(?:GiB|GB)\s+(?:of\s+)?(?:RAM|memory)\b/gi)];
+    const size = require('../../catalog/vm-sizes.json')[singleVMs[0].sku];
+    if (size && cpu.length === 1 && memory.length === 1) {
+      const requestedCPU = Number(cpu[0][2]), requestedMemory = Number(memory[0][1]);
+      const exactFit = Object.entries(require('../../catalog/vm-sizes.json')).some(([sku, s]) =>
+        s.v === requestedCPU && s.m >= requestedMemory && s.a === size.a && require('./lifecycle').lifecycle(sku).modern);
+      if (size.v < requestedCPU || size.m < requestedMemory || (!cpu[0][1] && exactFit && size.v !== requestedCPU)) {
+        errs.push(`VM capacity does not match the single-server requirements (${requestedCPU} vCPU, ${requestedMemory} GiB RAM): ${singleVMs[0].sku} has ${size.v} vCPU and ${size.m} GiB. Run vm-suggest with the same --vcpu and --mem and --workload auto; do not increase CPU to obtain memory or reduce memory. Quote both CPU and memory answers in sources.`);
+      }
+    }
+  }
+  (spec.options || []).forEach((o, i) => {
+    const namedVMs = o.components.filter(c => c.type === 'vm' && typeof c.vmName === 'string');
+    const names = namedVMs.map(c => c.vmName.toLowerCase());
+    if (new Set(names).size !== names.length) errs.push(`options[${i}]: duplicate named VMs are not supported; use unique VM names.`);
+    for (const c of o.components) if (c.type === 'disk' && c.vmName != null && !namedVMs.some(vm => vm.vmName === c.vmName)) errs.push(`options[${i}]: disk "${c.vmName}" has no matching named VM.`);
+    for (const disk of o.components.filter(c => c.type === 'disk' && c.vmName)) {
+      const vm = namedVMs.find(vm => vm.vmName === disk.vmName);
+      try {
+        const normalize = require('./regions').normalizeRegion;
+        if (vm && normalize(vm.region || spec.region).code !== normalize(disk.region || spec.region).code) errs.push(`options[${i}]: disk "${disk.vmName}" and its VM must use the same destination region.`);
+      } catch (e) { errs.push(`options[${i}]: ${e.message}`); }
+    }
+  });
   // Only diagnose an unambiguous single-model scale error, not arbitrary natural-language quantities.
   if (tokenComponents.length === 1) {
     const stated = [...String(said.requirements || '').matchAll(/\b(\d+(?:,\d{3})*(?:\.\d+)?)\s+(million|billion)\s+(cached input|input|output)\s+tokens\b/gi)];

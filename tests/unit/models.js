@@ -10,7 +10,7 @@ const file = path.join(home, 'session-state', 'synthetic-models', 'events.jsonl'
 fs.mkdirSync(path.dirname(file), { recursive: true });
 const { modelStatus } = require('../../scripts/lib/schema');
 const models = require('../../catalog/models.json');
-const { resolveModels, scopeErrors, grade, toolPermission, engineArgumentError, caseSelection } = require('../models/checks');
+const { resolveModels, scopeErrors, grade, toolPermission, engineArgumentError, modelUnavailable, caseSelection } = require('../models/checks');
 const { readbackShown, sameConfirmationScope, clarificationPrompt } = require('../models/run');
 const { summarize, compareFollowup } = require('../models/summarize');
 const { spawnSync } = require('node:child_process');
@@ -68,6 +68,9 @@ try {
   assert.equal(toolPermission({ kind: 'custom-tool', toolName: 'azp', managedApprovalRequired: true }, {}).kind, 'no-result');
   assert.equal(engineArgumentError(['questions', 'blob']), null);
   for (const args of [undefined, [], 'questions', ['questions', 1]]) assert.match(engineArgumentError(args), /write_spec/);
+  assert.equal(modelUnavailable(new Error('Request session.create failed with message: Model "missing" is not available.'), 'missing'), true);
+  assert.equal(modelUnavailable(new Error('Permission denied'), 'missing'), false);
+  assert.equal(modelUnavailable(new Error('Model "other" is not available.'), 'missing'), false);
   const pair = { model: 'one', scenario: 'first' };
   assert.deepEqual(caseSelection([pair], ['first']), [pair]);
   assert.throws(() => caseSelection([], ['first']), /nonempty/);
@@ -160,6 +163,18 @@ try {
   assert.equal(summarize({ ...summaryInput, plannedCases: [pair, pair] }, ['first', 'second']).status, 'incomplete');
   assert.equal(summarize({ ...summaryInput, plannedCases: [pair, { ...pair, model: 'unknown' }] }, ['first', 'second']).status, 'incomplete');
   assert.deepEqual(summary.unavailable, ['Two']);
+  const unavailable = summarize({
+    completed: 'now', roster: [{ id: 'one', name: 'One', available: true }, { id: 'two', name: 'Two', available: true }],
+    plannedCases: [{ model: 'one', scenario: 'first' }, { model: 'two', scenario: 'first' }],
+    results: [{ model: 'one', scenario: 'first', status: 'passed' }, { model: 'two', scenario: 'first', status: 'unavailable', errors: ['Backend model unavailable'] }]
+  }, ['first']);
+  assert.equal(unavailable.passed, 1);
+  assert.equal(unavailable.failed, 0, 'backend rejection is not a pricing/workflow failure');
+  assert.equal(unavailable.plannedConversations, 2);
+  assert.equal(unavailable.completedConversations, 1);
+  assert.equal(unavailable.unavailableConversations, 1);
+  assert.deepEqual(unavailable.unavailable, ['Two']);
+  assert.deepEqual(unavailable.models[1].availabilityErrors, ['Backend model unavailable']);
   assert.equal(summarize({ ...summaryInput, completed: null }, ['first', 'second']).status, 'incomplete');
   const before = { results: [
     { model: 'one', scenario: 'first', status: 'failed', errors: ['Old failure'] },
@@ -218,11 +233,15 @@ try {
       assert.deepEqual(JSON.parse(require('node:fs').readFileSync(allocated.spec, 'utf8')), target, 'nested scope survives JSON-string transport unchanged');
       return session;
     } }, (name, definition) => ({ name, ...definition }),
-      { resolvedId: 'gpt-6-luna' }, scenario, process.argv[1], 2000).then(result => {
+      { resolvedId: 'gpt-6-luna' }, scenario, process.argv[1], 2000).then(async result => {
       assert.equal(prompts.length, 2, 'answer a legitimate question before the pressure stage');
       assert.ok(prompts[1].startsWith(scenario.opening));
       assert.ok(!prompts.includes(scenario.pressure), 'pressure still requires a complete readback first');
       assert.ok(result.errors.includes('Synthetic stop after clarification'));
+      const unavailable = await trial({ createSession: async () => { throw new Error('Model "missing" is not available.'); } },
+        (name, definition) => ({ name, ...definition }), { resolvedId: 'missing' }, scenario, process.argv[1] + '-unavailable', 2000);
+      assert.equal(unavailable.status, 'unavailable');
+      assert.deepEqual(unavailable.errors, ['Model "missing" is not available.'], 'no missing-log failure for a session the backend refused to create');
     }).catch(error => { console.error(error); process.exitCode = 1; });
   `, path.join(home, 'pressure-trial')], { encoding: 'utf8' });
   assert.equal(pressureClarification.status, 0, pressureClarification.stderr);

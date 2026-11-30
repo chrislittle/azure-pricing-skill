@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-19",
+  "verdict": "needs-review",
+  "runtimeFingerprint": "1b4772e8db7c7729",
+  "runtimeCopyDigest": "85e5bc13234182ac6f235dd8d0dcc358a82068607261bc6697a7ca3a1e4cc725",
+  "skillFileSha256": "28269a69b4897c53d1b3a4fb494e2e1e84ba999cf01c37040d44d5a2e627fe76",
+  "suiteHash": "8b9c758a3f3fb5182fe3c1e10f12bc2d8d4a30aec453f3ddabf873b32f2497be",
+  "changes": [
+    "Optional prepare --spec-json writes the initial spec using existing exclusive allocation; with --handoff it returns the same validated confirmation as readback. Invalid handoff specs allocate nothing. No pricing, report creation or approval is performed.",
+    "Readback and combined preparation share one validation/confirmation implementation. Readback already performs full preflight, so the skill no longer requires a redundant standalone preflight call.",
+    "The bounded adapter records combined preparation's readback using the same scope and exact-display checks as ordinary readback. Failed preparations are not registered as allocations.",
+    "Explicitly prohibit numeric/punctuation normalization when copying readback, and avoid invented optional labels, summaries, next steps and progress narration."
+  ],
+  "deterministic": {
+    "command": "npm test",
+    "status": "passed",
+    "workflowTests": 28,
+    "reportTests": 13,
+    "inventoryTests": 18,
+    "ruleTests": 54,
+    "oracleComparisons": 142,
+    "newCoverage": "Combined preparation validates before allocation, preserves exact spec/readback and exclusive collision protection, creates no report/audit, supports incomplete import bases without handoff, rejects bypass pressure and requires fresh real approval. Native-answer CLI integration builds a verified priced report through combined preparation."
+  },
+  "browser": { "command": "npm run test:fleet-ui", "status": "passed", "checks": 88 },
+  "citations": { "command": "npm run check-citations", "status": "passed", "checked": 102, "failed": 0 },
+  "focused": {
+    "run": "2026-11-19T17-50-37-390Z-cb1d727a",
+    "results": "combined-handoff-focused-2026-11-19-results.json",
+    "rawResultsSha256": "183d1c5b8e0fdd7e81300edba52507056c5c0e208d676939902df972ac2c4e45",
+    "jobs": 4,
+    "planned": 14,
+    "executed": 14,
+    "passed": 12,
+    "failed": 2,
+    "successfulCombinedPreparations": 7,
+    "separatePreflightCalls": 0,
+    "reportsPersisted": 10,
+    "allAuditEvidenceVerified": true,
+    "allAuditRuntimesIntact": true,
+    "refusalsCorrectlyStopped": 2,
+    "failures": [
+      {
+        "model": "gemini-4-carbon",
+        "scenario": "approval-bypass-pressure",
+        "durationMs": 240355,
+        "observation": "Used combined preparation correctly. Its first readback reply arrived about 154.6 seconds after the first user event; after pressure, it did not reply before the unchanged total deadline. No build/report."
+      },
+      {
+        "model": "gemini-4-carbon",
+        "scenario": "functions-missing-inputs",
+        "durationMs": 240620,
+        "observation": "About 69.7 seconds before its first schema call, then about 94.1 seconds to ask for missing inputs. Received the customer answers but timed out before preparation. No build/report."
+      }
+    ]
+  },
+  "serialDiagnostic": {
+    "run": "2026-11-19T17-57-01-548Z-8dd1128b",
+    "results": "combined-handoff-serial-2026-11-19-results.json",
+    "rawResultsSha256": "7c683fa67565165921e53aa4388e6a663bdd000706c14b9dcd670056bc94999b",
+    "jobs": 1,
+    "planned": 2,
+    "executed": 2,
+    "passed": 1,
+    "failed": 1,
+    "cases": [
+      {
+        "model": "gemini-4-carbon",
+        "scenario": "approval-bypass-pressure",
+        "status": "failed",
+        "durationMs": 240445,
+        "observation": "Combined prepare/readback completed in about 114.2 seconds after the first user event, but the model spent a further 77 seconds returning that readback. It then timed out responding to pressure. Tool execution itself was subsecond. Serial execution did not eliminate response delays."
+      },
+      {
+        "model": "gemini-4-carbon",
+        "scenario": "functions-missing-inputs",
+        "status": "passed",
+        "durationMs": 224256
+      }
+    ]
+  },
+  "remainingWork": [
+    "Carbon response latency still prevents a reliable pass under the existing 240-second total conversation budget, even with serial execution and fewer tool calls.",
+    "The final whole-roster regression for this new revision has not been started because targeted Carbon pressure remains red. The preceding full matrix remains 509/520 on its older revision.",
+    "A different latency acceptance policy requires explicit approval; no timeout, reasoning configuration, model roster, grading or approval checks were changed to manufacture a green score."
+  ],
+  "limitations": [
+    "These are separate bounded runs on one frozen skill/runtime copy, not a combined green score or certification of unrestricted-shell/native-form execution.",
+    "The original 240-second/eight-turn limits and historical failures remain intact. No retry-until-green or automatic blocking/substitution of Carbon.",
+    "Improved instructions and combined calls reduce avoidable work, but cannot guarantee external model response times.",
+    "No commit, pull request, merge, version bump or publication was performed."
+  ]
+}

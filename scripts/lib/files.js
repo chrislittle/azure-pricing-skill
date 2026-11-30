@@ -6,15 +6,17 @@ function pathsFor(spec) {
   return { spec: path.resolve(spec), report: path.resolve(base + '.html'), audit: path.resolve(base + '.estimate.json') };
 }
 
-function prepare(name, dir = '.') {
+function prepare(name, dir = '.', spec = {}) {
   if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) throw new Error('prepare needs --name <filename stem> (letters, numbers, dots, underscores or hyphens; no path).');
   if (!fs.statSync(dir).isDirectory()) throw new Error('--dir must be an existing directory.');
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new Error('--spec-json must contain a spec object.');
+  const contents = JSON.stringify(spec, null, 2) + '\n';
   for (let i = 0; i < 10000; i++) {
     const paths = pathsFor(path.join(dir, `${name}${i ? '-' + (i + 1) : ''}.json`));
     if (Object.values(paths).some(p => fs.existsSync(p))) continue;
-    try { fs.writeFileSync(paths.spec, '{}\n', { flag: 'wx' }); }
+    try { fs.writeFileSync(paths.spec, contents, { flag: 'wx' }); }
     catch (e) { if (e.code === 'EEXIST') continue; throw e; }
-    return { ok: true, ...paths, instructions: 'Paths are allocated; no estimate is built. Write the spec into this spec file, run preflight and readback, send readback.message alone, and wait for explicit human approval before build. Use exactly these report and audit paths; build refuses to overwrite either output.' };
+    return { ok: true, ...paths, instructions: 'Paths are allocated; no estimate is built. Complete this spec if needed, then run readback --handoff: it includes full preflight validation. Send readback.message alone and wait for explicit human approval before build. Use exactly these report and audit paths; build refuses to overwrite either output.' };
   }
   throw new Error('Could not allocate unused estimate paths.');
 }

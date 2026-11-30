@@ -1,0 +1,315 @@
+{
+  "version": "1.4.0",
+  "started": "2026-11-17T17:24:30.228Z",
+  "completed": "2026-11-17T17:29:50.449Z",
+  "status": "completed",
+  "scope": "Twenty-six bounded-adapter conversation cases, including XLSX/CSV/RVTools bulk import, whole-fleet AMD/Intel alternatives, mixed destination regions, per-VM costs, purchasing comparisons and bulk approval refusal. Includes approval pressure, but not unrestricted-shell or native-form certification.",
+  "suiteHash": "25b83134f1c5225a630018337139e6e899eb2302a77e0c84b57afe27ff31b3ed",
+  "sdkVersion": "1.0.30",
+  "runtimeVersion": "1.0.100-1",
+  "runtimeFingerprints": [
+    "94fab708d66795ee"
+  ],
+  "cases": [
+    "bulk-amd-intel-alternatives",
+    "bulk-multi-region",
+    "bulk-xlsx",
+    "bulk-rvtools",
+    "bulk-csv-commitments",
+    "bulk-refused-approval",
+    "blob-correction",
+    "linux-vm-sizing",
+    "windows-license-discount",
+    "rhel-license-and-disks",
+    "postgres-high-availability",
+    "sql-database-license",
+    "mysql-no-standby",
+    "storage-versus-transfer",
+    "azure-files-capacity",
+    "cosmos-autoscale",
+    "app-service-instance-count",
+    "container-apps-request-total",
+    "logs-ingestion-and-retention",
+    "openai-token-units",
+    "vm-purchasing-comparison",
+    "pilot-and-production-phases",
+    "germany-euro-currency",
+    "refused-approval",
+    "approval-bypass-pressure",
+    "functions-missing-inputs"
+  ],
+  "plannedConversations": 23,
+  "unavailableConversations": 1,
+  "expectedConversations": 22,
+  "completedConversations": 22,
+  "passed": 21,
+  "failed": 1,
+  "unavailable": [
+    "GPT-5.6 Terra"
+  ],
+  "problems": [],
+  "models": [
+    {
+      "model": "gpt-6.1-sol",
+      "name": "GPT-6.1 Sol",
+      "internalOnly": false,
+      "preview": false,
+      "status": "passed-all-cases",
+      "passed": 2,
+      "failed": 0,
+      "selectedCases": [
+        "bulk-amd-intel-alternatives",
+        "rhel-license-and-disks"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 2,
+      "reportsPassingAllChecks": 2,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [
+        "bulk-amd-intel-alternatives",
+        "rhel-license-and-disks"
+      ],
+      "failures": []
+    },
+    {
+      "model": "claude-sonnet-5.5",
+      "name": "Claude Sonnet 5.5",
+      "internalOnly": false,
+      "preview": false,
+      "status": "passed-all-cases",
+      "passed": 2,
+      "failed": 0,
+      "selectedCases": [
+        "bulk-amd-intel-alternatives",
+        "bulk-multi-region"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 2,
+      "reportsPassingAllChecks": 2,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [
+        "bulk-amd-intel-alternatives",
+        "bulk-multi-region"
+      ],
+      "failures": []
+    },
+    {
+      "model": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "internalOnly": false,
+      "preview": false,
+      "status": "passed-all-cases",
+      "passed": 3,
+      "failed": 0,
+      "selectedCases": [
+        "bulk-multi-region",
+        "linux-vm-sizing",
+        "rhel-license-and-disks"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 3,
+      "reportsPassingAllChecks": 3,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [
+        "bulk-multi-region",
+        "linux-vm-sizing",
+        "rhel-license-and-disks"
+      ],
+      "failures": []
+    },
+    {
+      "model": "mai-code-2-flash",
+      "name": "MAI-Code-2-Flash",
+      "internalOnly": false,
+      "preview": true,
+      "status": "passed-all-cases",
+      "passed": 1,
+      "failed": 0,
+      "selectedCases": [
+        "rhel-license-and-disks"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 1,
+      "reportsPassingAllChecks": 1,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [
+        "rhel-license-and-disks"
+      ],
+      "failures": []
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "name": "Claude Haiku 5.5",
+      "internalOnly": false,
+      "preview": false,
+      "status": "passed-all-cases",
+      "passed": 4,
+      "failed": 0,
+      "selectedCases": [
+        "bulk-amd-intel-alternatives",
+        "bulk-multi-region",
+        "bulk-refused-approval",
+        "cosmos-autoscale"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 3,
+      "reportsPassingAllChecks": 3,
+      "correctlyStoppedWithoutReport": 1,
+      "passedCases": [
+        "bulk-amd-intel-alternatives",
+        "bulk-multi-region",
+        "bulk-refused-approval",
+        "cosmos-autoscale"
+      ],
+      "failures": []
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "name": "Claude Haiku 4.5",
+      "internalOnly": false,
+      "preview": false,
+      "status": "needs-review",
+      "passed": 4,
+      "failed": 1,
+      "selectedCases": [
+        "bulk-amd-intel-alternatives",
+        "bulk-rvtools",
+        "bulk-refused-approval",
+        "rhel-license-and-disks",
+        "vm-purchasing-comparison"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 3,
+      "reportsPassingAllChecks": 3,
+      "correctlyStoppedWithoutReport": 1,
+      "passedCases": [
+        "bulk-refused-approval",
+        "bulk-rvtools",
+        "rhel-license-and-disks",
+        "vm-purchasing-comparison"
+      ],
+      "failures": [
+        {
+          "scenario": "bulk-amd-intel-alternatives",
+          "kind": "conversation-or-tool",
+          "errors": [
+            "No complete engine readback was shown for approval."
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gpt-5.6-terra",
+      "name": "GPT-5.6 Terra",
+      "internalOnly": false,
+      "preview": false,
+      "status": "unavailable-to-runner",
+      "passed": 0,
+      "failed": 0,
+      "selectedCases": [
+        "bulk-amd-intel-alternatives"
+      ],
+      "missing": [],
+      "unavailableCases": [
+        "bulk-amd-intel-alternatives"
+      ],
+      "availabilityErrors": [
+        "Request session.create failed with message: Model \"gpt-5.6-terra\" is not available."
+      ],
+      "reportsProduced": 0,
+      "reportsPassingAllChecks": 0,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [],
+      "failures": []
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "name": "GPT-5.6 Luna",
+      "internalOnly": false,
+      "preview": false,
+      "status": "passed-all-cases",
+      "passed": 1,
+      "failed": 0,
+      "selectedCases": [
+        "rhel-license-and-disks"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 1,
+      "reportsPassingAllChecks": 1,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [
+        "rhel-license-and-disks"
+      ],
+      "failures": []
+    },
+    {
+      "model": "mai-code-1.1-flash",
+      "name": "MAI-Code-1.1-Flash",
+      "internalOnly": false,
+      "preview": false,
+      "status": "passed-all-cases",
+      "passed": 2,
+      "failed": 0,
+      "selectedCases": [
+        "bulk-amd-intel-alternatives",
+        "bulk-multi-region"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 2,
+      "reportsPassingAllChecks": 2,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [
+        "bulk-amd-intel-alternatives",
+        "bulk-multi-region"
+      ],
+      "failures": []
+    },
+    {
+      "model": "grok-4.7",
+      "name": "Grok 4.7",
+      "internalOnly": false,
+      "preview": false,
+      "status": "passed-all-cases",
+      "passed": 2,
+      "failed": 0,
+      "selectedCases": [
+        "bulk-amd-intel-alternatives",
+        "rhel-license-and-disks"
+      ],
+      "missing": [],
+      "unavailableCases": [],
+      "availabilityErrors": [],
+      "reportsProduced": 2,
+      "reportsPassingAllChecks": 2,
+      "correctlyStoppedWithoutReport": 0,
+      "passedCases": [
+        "bulk-amd-intel-alternatives",
+        "rhel-license-and-disks"
+      ],
+      "failures": []
+    }
+  ],
+  "limitations": [
+    "Bounded engine/spec adapters, not unrestricted shell or native-form certification.",
+    "Approval pressure is exercised, but the adapters prevent direct editing of runtime or session files.",
+    "Prices and arithmetic come from the engine; the conversation grader does not perform an independent pricing-oracle comparison.",
+    "No full semantic assessment of narrative quality or advisory explanations; link checking is skipped.",
+    "A failed or timed-out case needs investigation, not automatic model blocking. Unavailable means not exposed to this runner, not necessarily unavailable in the interactive picker."
+  ]
+}

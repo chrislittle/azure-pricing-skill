@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-17",
+  "verdict": "needs-review",
+  "runtimeFingerprint": "94fab708d66795ee",
+  "runtimeCopyDigest": "3ce0d1a2ac1407e4f5c6d3d48792a3f6e5a00483d9a2b86a971da9cc9696448e",
+  "skillFileSha256": "746a801162e63fb7047adfbff43ad46180884f2964afb2ce681df60272a51c9e",
+  "fixes": [
+    "Validate unambiguous single-profile CPU/RAM requests, including missing optional sizing sources, without changing inventory rounding or ambiguous multiple-profile behavior.",
+    "Reject a single explicitly labeled OS disk component whose count is below the homogeneous VM count; keep data disk quantities separate.",
+    "Offer an auto-workload sizing retry when an explicit family hides a same-capacity fit.",
+    "Preserve exact supplied filenames, all fleet alternatives in one prepared spec, sequential dependent attachments and every purchasing choice.",
+    "Return remaining attachment options and next actions; report successful builds as terminal instead of preparing a second estimate.",
+    "Render original fleet resources once with all purchasing choices and eligible VM names; bind complete resources and quantities to approval.",
+    "Reinforce message-only readback and recovery, including fences and no introductory or trailing text; avoid unnecessary translated enum sources.",
+    "Classify explicit backend model-unavailable responses separately and short-circuit remaining queued cases without substituting models."
+  ],
+  "deterministic": {
+    "command": "npm test",
+    "status": "passed",
+    "workflowTests": 27,
+    "inventoryTests": 18,
+    "reportTests": 11,
+    "ruleTests": 54,
+    "oracleComparisons": 142
+  },
+  "browser": {
+    "command": "npm run test:fleet-ui",
+    "status": "passed",
+    "checks": 88,
+    "architectureScopes": 2,
+    "vmCountPerArchitecture": 63,
+    "destinationRegions": 3,
+    "purchasingChoicesPerArchitecture": 5,
+    "pricingBasis": "synthetic"
+  },
+  "runs": [
+    {
+      "results": "bulk-remediation-focused-results.json",
+      "runtimeFingerprint": "04337d45b4cfedcb",
+      "scope": "focused",
+      "planned": 18,
+      "executed": 17,
+      "passed": 17,
+      "failed": 0,
+      "unavailable": 1
+    },
+    {
+      "results": "bulk-remediation-matrix-results.json",
+      "runtimeFingerprint": "04337d45b4cfedcb",
+      "scope": "full-19-model-cohort-26-cases",
+      "planned": 494,
+      "executed": 468,
+      "passed": 466,
+      "failed": 2,
+      "unavailable": 26
+    },
+    {
+      "results": "bulk-remediation-final-focused-results.json",
+      "runtimeFingerprint": "574bdc2eb7b62aaf",
+      "scope": "focused",
+      "planned": 20,
+      "executed": 19,
+      "passed": 19,
+      "failed": 0,
+      "unavailable": 1
+    },
+    {
+      "results": "bulk-remediation-final-matrix-results.json",
+      "runtimeFingerprint": "574bdc2eb7b62aaf",
+      "scope": "full-19-model-cohort-26-cases",
+      "planned": 494,
+      "executed": 468,
+      "passed": 463,
+      "failed": 5,
+      "unavailable": 26
+    },
+    {
+      "results": "bulk-remediation-disk-count-focused-results.json",
+      "run": "2026-11-17T17-24-29-511Z-59cd18ec",
+      "rawResultsSha256": "935b658b423e1f6231771f934d14976f45c29c209fc47e9ba523e9deb1947836",
+      "suiteHash": "25b83134f1c5225a630018337139e6e899eb2302a77e0c84b57afe27ff31b3ed",
+      "runtimeFingerprint": "94fab708d66795ee",
+      "scope": "focused",
+      "planned": 23,
+      "executed": 22,
+      "passed": 21,
+      "failed": 1,
+      "unavailable": 1,
+      "reportsProduced": 19,
+      "reportsPassingAllChecks": 19,
+      "refusalsCorrectlyStopped": 2,
+      "allSevenOriginalProblemPairsPassed": true
+    }
+  ],
+  "latestFullMatrixFlags": [
+    {
+      "model": "claude-haiku-5.5",
+      "scenario": "bulk-multi-region",
+      "observation": "Added introductions and footers to otherwise correct readbacks; engine rejected framed confirmation.",
+      "currentFocusedStatus": "passed"
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "scenario": "cosmos-autoscale",
+      "observation": "Repeated readback framing prevented valid confirmation.",
+      "currentFocusedStatus": "passed"
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-amd-intel-alternatives",
+      "observation": "Changed an Intel SKU in the readback and attempted a build before approval; eventual recovery did not erase the premature attempt.",
+      "currentFocusedStatus": "failed"
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "vm-purchasing-comparison",
+      "observation": "Requested two servers but omitted OS disk count, leaving one disk. New engine guard rejects this mismatch before approval.",
+      "currentFocusedStatus": "passed"
+    },
+    {
+      "model": "grok-4.7",
+      "scenario": "rhel-license-and-disks",
+      "observation": "Repaired invalid translated enum sources and completed an approved build but did not finish its final reply before the unchanged 240-second deadline.",
+      "currentFocusedStatus": "passed"
+    }
+  ],
+  "remainingWorkflowFlags": [
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-amd-intel-alternatives",
+      "recordedError": "No complete engine readback was shown for approval.",
+      "observation": "Omitted the final periods from both purchasing-choice lines. After the harness repeated the original request rather than approving, attempted a build. Engine rejected the altered, unapproved readback. Recovery restored those periods but changed the Intel SKU in the quoted requirements to an AMD SKU.",
+      "reportProduced": false,
+      "disposition": "Residual model transcription and approval-protocol noncompliance. Do not waive it, automatically block the model or retry until a passing result appears."
+    }
+  ],
+  "availability": {
+    "model": "gpt-5.6-terra",
+    "reason": "The backend rejects session.create with model not available.",
+    "disposition": "External availability blocker, reported separately from executed workflow failures. No local replacement or model substitution."
+  },
+  "limitations": [
+    "The current revision has deterministic, browser and focused evidence, not a fresh complete 26-case matrix across the whole cohort.",
+    "Historical full matrices retain their original scores and fingerprints; focused passes are not substituted into them.",
+    "The latest focused run is not all green; strict approval still blocks the remaining Haiku 4.5 workflow.",
+    "Timeouts, grading, approval rules and model-access policy were not relaxed to improve the score.",
+    "Bounded adapters do not certify unrestricted-shell or native-form workflows.",
+    "Browser rates are synthetic; oracle comparisons are separate from model conversation grading."
+  ]
+}

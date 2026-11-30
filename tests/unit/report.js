@@ -5,6 +5,7 @@ const { expandSpec } = require('../../scripts/lib/expand');
 const { priceSpec } = require('../../scripts/lib/estimate');
 const { render, money } = require('../../scripts/lib/render');
 const { readback } = require('../../scripts/lib/readback');
+const { completionMessage } = require('../../scripts/lib/completion');
 const { advise } = require('../../scripts/lib/advisor');
 const { validateSpec } = require('../../scripts/lib/schema');
 const { checkMath, checkHtml } = require('../../scripts/lib/validate');
@@ -23,6 +24,46 @@ function clean(html) { assert.deepEqual(checkHtml(html), []); return html; }
 const sections = h => [...h.matchAll(/<section class="pane" id="([^"]+)"/g)].map(m => m[1]);
 
 (async () => {
+  await test('completion reply retains totals, warnings, sources and assumptions without relabeling customer facts', () => {
+    const result = {
+      summary: 'Scope A: list $100.00; your price $84.00.\nScope B: list $90.00; your price $75.60.',
+      currency: 'USD', file: 'estimate.html', audit: 'estimate.estimate.json', options: [],
+      facts: { assumptions: ['Disk capacity to check'], sources: [
+        { field: 'known', kind: 'customer', value: 8, customerSaid: '8 CPUs' },
+        { field: 'disk', kind: 'assumption', reason: 'Proposed disk capacity' }
+      ], importWarnings: ['Workbook unit convention'] },
+      advisories: [
+        { level: 'warn', title: 'Review redundancy', body: 'Single region.', option: 'Scope A', source: 'Microsoft: https://learn.microsoft.com/example' },
+        { level: 'warn', title: 'Review storage', body: 'Transactions excluded.' },
+        { level: 'info', title: 'FYI', body: 'Not a warning.' }
+      ],
+      explainToPerson: [{ say: 'Replaced the retired size.', links: ['https://learn.microsoft.com/retired'] }]
+    };
+    const message = completionMessage(result);
+    assert.ok(message.startsWith(result.summary));
+    for (const text of ['Scope A: Review redundancy. Single region.', 'https://learn.microsoft.com/example',
+      'Review storage. Transactions excluded.', 'Disk capacity to check', 'disk: Proposed disk capacity',
+      'Workbook unit convention', 'estimate.html', 'estimate.estimate.json', 'estimate, not a quote',
+      'Replaced the retired size.', 'https://learn.microsoft.com/retired']) assert.ok(message.includes(text), text);
+    assert.ok(!message.includes('known') && !message.includes('8 CPUs') && !message.includes('Not a warning.'));
+  });
+  await test('completion reply uses engine per-VM and shared totals, but points large fleets to the explorer', () => {
+    const result = {
+      summary: 'Fleet totals', currency: 'EUR', file: 'fleet.html', audit: 'fleet.estimate.json',
+      facts: {}, advisories: [], options: [{
+        name: 'AMD', purchasing: 'Pay-as-you-go',
+        vmCosts: [{ vmName: 'web-01', monthlyList: 100, monthlyYourPrice: 84 }],
+        sharedCosts: { monthlyList: 10, monthlyYourPrice: 8.4 }
+      }]
+    };
+    const message = completionMessage(result);
+    assert.ok(message.includes(`web-01: list ${money(100, 'EUR')}; your price ${money(84, 'EUR')}`));
+    assert.ok(message.includes(`Shared resources (not allocated to VMs): list ${money(10, 'EUR')}; your price ${money(8.4, 'EUR')}`));
+    result.options[0].vmCosts = Array.from({ length: 11 }, (_, i) => ({ vmName: `large-${i}`, monthlyList: 1, monthlyYourPrice: 1 }));
+    const large = completionMessage(result);
+    assert.ok(large.includes('AMD (Pay-as-you-go): individual VM costs are in the report'));
+    assert.ok(large.includes('Cost per VM explorer') && !large.includes('large-'));
+  });
   await test('explicit lineage, every commitment, idempotency, duplicate names', () => {
     const s = { ...base, compare: { commitments: true }, options: [
       { name: 'Same label', components: [VM] },

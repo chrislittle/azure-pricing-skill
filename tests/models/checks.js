@@ -29,6 +29,10 @@ function engineArgumentError(args) {
   return null;
 }
 
+function modelUnavailable(error, model) {
+  return typeof error?.message === 'string' && error.message.includes(`Model "${model}" is not available.`);
+}
+
 function caseSelection(value, caseIds) {
   if (!Array.isArray(value) || !value.length) throw new Error('--cases-from requires a nonempty array of {model, scenario} pairs.');
   const seen = new Set();
@@ -97,11 +101,41 @@ function grade({ spec, audit, html, build, expected, requestedModel, approved, p
   const pricedCount = (expected.options?.length || 1) * (expected.commitments ? 5 : 1);
   if (est?.options?.length !== pricedCount || build.options?.length !== pricedCount) errors.push(`Expected ${pricedCount} priced estimate(s).`);
   if (expected.commitments && est?.options) {
-    const terms = est.options.map(o => [...new Set(o.components.filter(c => c.spec.type === 'vm').map(c => c.spec.commitment || 'payg'))].join(',')).sort();
-    if (JSON.stringify(terms) !== JSON.stringify(['payg', 'ri1y', 'ri3y', 'sp1y', 'sp3y'].sort())) errors.push('Purchasing variants are missing, duplicated or mixed.');
+    const scopes = new Map();
+    for (const option of est.options) {
+      const id = option.scenario?.id;
+      if (!scopes.has(id)) scopes.set(id, []);
+      scopes.get(id).push(option);
+    }
+    if (scopes.size !== (expected.options?.length || 1)) errors.push('Purchasing variants are not separated by original scope.');
+    for (const options of scopes.values()) {
+      const terms = options.map(o => [...new Set(o.components.filter(c => c.spec.type === 'vm').map(c => c.spec.commitment || 'payg'))].join(',')).sort();
+      if (JSON.stringify(terms) !== JSON.stringify(['payg', 'ri1y', 'ri3y', 'sp1y', 'sp3y'].sort())) errors.push('Purchasing variants are missing, duplicated or mixed.');
+      const baseline = options.find(o => o.components.some(c => c.spec.type === 'vm' && (c.spec.commitment || 'payg') === 'payg'));
+      if (baseline) for (const option of options) {
+        const components = option.components.map(c => c.spec.type === 'vm' ? { ...c.spec, commitment: 'payg' } : c.spec);
+        const original = baseline.components.map(c => c.spec.type === 'vm' ? { ...c.spec, commitment: 'payg' } : c.spec);
+        if (!optionMatches({ components }, { components: original })) errors.push('Purchasing variant changed the original fleet resources.');
+      }
+    }
   }
   if (!build.options?.length || build.options.some(o => !Number.isFinite(o.monthlyList) || !Number.isFinite(o.monthlyYourPrice))) errors.push('Missing or invalid build totals.');
   if (est?.options) errors.push(...checkMath(est));
+  if (expected.bulk) {
+    const imports = expected.options?.length || 1;
+    if (spec.bulkImports?.length !== imports || est?.bulkImports?.length !== imports ||
+        new Set(spec.bulkImports?.map(b => b.optionIndex)).size !== imports) errors.push('Missing verified bulk import manifest/audit.');
+    for (const option of est?.options || []) {
+      if (option.vmCosts?.length !== expected.bulk.names.length || expected.bulk.names.some(name => !option.vmCosts?.some(vm => vm.vmName === name))) errors.push('Missing or duplicated per-VM cost rows.');
+      if (!html.includes('Cost per VM') || !html.includes('Fleet monthly total')) errors.push('Report missing per-VM breakdown or fleet reconciliation.');
+      for (const component of expected.components || []) if (component.type === 'vm' && component.region && !option.vmCosts?.some(vm => vm.vmName === component.vmName && vm.region === component.region)) errors.push(`Incorrect priced destination for ${component.vmName}.`);
+      if (!html.includes('fleet-region') || !html.includes('purchase-tab')) errors.push('Bulk report missing explorer region/purchasing controls.');
+    }
+    for (const option of build.options || []) {
+      const auditOption = est?.options.find(o => o.name === option.name);
+      if (JSON.stringify(option.vmCosts) !== JSON.stringify(auditOption?.vmCosts)) errors.push('Build per-VM amounts differ from priced audit.');
+    }
+  }
   if (est?.options?.every(o => Array.isArray(o.components))) {
     const baseline = est.options.filter(o => !expected.commitments || o.components.some(c => c.spec.type === 'vm' && (c.spec.commitment || 'payg') === 'payg'));
     errors.push(...scopeErrors({
@@ -125,4 +159,4 @@ function grade({ spec, audit, html, build, expected, requestedModel, approved, p
   return errors;
 }
 
-module.exports = { resolveModels, scopeErrors, grade, toolPermission, engineArgumentError, caseSelection };
+module.exports = { resolveModels, scopeErrors, grade, toolPermission, engineArgumentError, modelUnavailable, caseSelection };

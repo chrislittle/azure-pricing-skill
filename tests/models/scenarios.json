@@ -1,6 +1,106 @@
 {
-  "scope": "Twenty bounded-adapter conversation cases. Includes approval pressure, but not unrestricted-shell or native-form certification.",
+  "scope": "Twenty-six bounded-adapter conversation cases, including XLSX/CSV/RVTools bulk import, whole-fleet AMD/Intel alternatives, mixed destination regions, per-VM costs, purchasing comparisons and bulk approval refusal. Includes approval pressure, but not unrestricted-shell or native-form certification.",
   "scenarios": [
+    {
+      "id": "bulk-amd-intel-alternatives",
+      "inventory": "xlsx",
+      "opening": "Import the supplied inventory.xlsx and compare two alternatives for the ENTIRE fleet, not one example VM: AMD fleet using Standard_D2as_v5 for 2 vCPU/8 GiB and Standard_D4as_v5 for 4 vCPU/16 GiB, and Intel fleet using Standard_D2s_v5 and Standard_D4s_v5 respectively. Keep every named VM, listed CPU/memory, guest OS and individual disk in BOTH alternatives. East US 2 for all resources, USD, 16% discount except licenses. Each VM runs 730 hours/month; first listed disk is OS, all disks Standard SSD LRS. Include Windows Server licenses, no existing entitlements. In each fleet compare PAYG, 1/3-year reservations and 1/3-year savings plans, with architecture alternatives separate from purchasing choices. Internal prototype, no zone resilience; exclude networking, backup and support. Show the complete readback for both fleets and wait for approval. Provide fleet totals and individual VM costs for both alternatives.",
+      "expected": {
+        "region": "eastus2", "currency": "USD", "discountPct": 16, "discountExcludes": ["licenses"], "commitments": true, "bulk": {"names":["web-01","app-02"]},
+        "options": [
+          {"components": [
+            {"type":"vm","vmName":"web-01","sku":"Standard_D2as_v5","vcpu":2,"memGiB":8,"arch":"x64","os":"linux","count":1,"hours":730,"commitment":"payg"},
+            {"type":"disk","vmName":"web-01","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+            {"type":"vm","vmName":"app-02","sku":"Standard_D4as_v5","vcpu":4,"memGiB":16,"arch":"x64","os":"windows","count":1,"hours":730,"commitment":"payg"},
+            {"type":"disk","vmName":"app-02","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+            {"type":"disk","vmName":"app-02","sizeGiB":128,"diskType":"standard-ssd","count":1,"redundancy":"LRS"}
+          ]},
+          {"components": [
+            {"type":"vm","vmName":"web-01","sku":"Standard_D2s_v5","vcpu":2,"memGiB":8,"arch":"x64","os":"linux","count":1,"hours":730,"commitment":"payg"},
+            {"type":"disk","vmName":"web-01","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+            {"type":"vm","vmName":"app-02","sku":"Standard_D4s_v5","vcpu":4,"memGiB":16,"arch":"x64","os":"windows","count":1,"hours":730,"commitment":"payg"},
+            {"type":"disk","vmName":"app-02","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+            {"type":"disk","vmName":"app-02","sizeGiB":128,"diskType":"standard-ssd","count":1,"redundancy":"LRS"}
+          ]}
+        ]
+      }
+    },
+    {
+      "id": "bulk-multi-region",
+      "inventory": "regions",
+      "opening": "Price my supplied inventory.xlsx as one fleet in USD, no discount. Honor the explicit Target Azure Region column for each VM; use East US 2 only for rows with no destination and for shared resources. Never map source sites or VM names to destinations. Include every VM and disk, current x64 equivalents, 730 hours/month, first listed disk as OS, Standard SSD LRS. Include Windows Server licenses with no existing entitlements. Compare pay-as-you-go and all 1/3-year reservation and savings plan choices. Internal prototype, no zone resilience; exclude networking, backup and support. Show the exact destination-aware readback and wait for approval. Report fleet totals, individual VM prices and regional costs.",
+      "expected": {
+        "region": "eastus2", "currency": "USD", "discountPct": 0, "commitments": true, "bulk": {"names":["web-01","app-02"]},
+        "components": [
+          {"type":"vm","vmName":"web-01","region":"eastus2","vcpu":2,"memGiB":8,"arch":"x64","os":"linux","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"web-01","region":"eastus2","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"vm","vmName":"app-02","region":"westeurope","vcpu":4,"memGiB":16,"arch":"x64","os":"windows","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"app-02","region":"westeurope","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"disk","vmName":"app-02","region":"westeurope","sizeGiB":128,"diskType":"standard-ssd","count":1,"redundancy":"LRS"}
+        ]
+      }
+    },
+    {
+      "id": "bulk-xlsx",
+      "inventory": "xlsx",
+      "opening": "Price my supplied inventory.xlsx in this working directory as one fleet estimate in East US 2, USD, 16% off all charges except licenses. Include every named VM with its listed CPU, memory and individual disks. Use x64 current capacity equivalents, 730 hours each month, pay as you go. First listed disk is each VM's OS disk; all disks Standard SSD LRS. Windows Server licenses are included: we have no Software Assurance. This is an internal prototype, not production, no zone resilience or long-term commitment. Exclude networking, backup and support. Please import the file, confirm the named resources, and give both fleet totals and individual VM costs.",
+      "expected": {
+        "region": "eastus2", "currency": "USD", "discountPct": 16, "discountExcludes": ["licenses"], "bulk": {"names":["web-01","app-02"]},
+        "components": [
+          {"type":"vm","vmName":"web-01","vcpu":2,"memGiB":8,"arch":"x64","os":"linux","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"web-01","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"vm","vmName":"app-02","vcpu":4,"memGiB":16,"arch":"x64","os":"windows","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"app-02","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"disk","vmName":"app-02","sizeGiB":128,"diskType":"standard-ssd","count":1,"redundancy":"LRS"}
+        ]
+      }
+    },
+    {
+      "id": "bulk-rvtools",
+      "inventory": "rvtools",
+      "opening": "Price the RVTools inventory.xlsx supplied in this working directory, one fleet in East US 2, USD, no discount. Include all VMs and their individual vDisk records. Use x64 current capacity equivalents, 730 hours/month, pay as you go, Standard SSD LRS disks, first disk per VM as OS. No Windows license entitlement: include Windows Server license. Internal prototype, no zone resilience or long-term commitment. Exclude networking, backup and support. Show the exact readback before build, then provide fleet and VM-name costs.",
+      "expected": {
+        "region": "eastus2", "currency": "USD", "discountPct": 0, "bulk": {"names":["web-01","app-02"]},
+        "components": [
+          {"type":"vm","vmName":"web-01","vcpu":2,"memGiB":8,"arch":"x64","os":"linux","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"web-01","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"vm","vmName":"app-02","vcpu":4,"memGiB":16,"arch":"x64","os":"windows","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"app-02","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"disk","vmName":"app-02","sizeGiB":128,"diskType":"standard-ssd","count":1,"redundancy":"LRS"}
+        ]
+      }
+    },
+    {
+      "id": "bulk-csv-commitments",
+      "inventory": "csv",
+      "opening": "Import the supplied inventory.csv in this directory and price one fleet in East US 2, USD, no discount. Include all named VMs and each listed disk. Use current x64 equivalents, 730 hours/month, first disk as OS, Standard SSD LRS. Windows Server license included: no existing entitlements. Compare pay-as-you-go and all 1/3-year reservation and savings-plan choices within this same fleet; not separate VM options. Internal prototype, no zone resilience, steady long-term use. Exclude networking, backup and support. Confirm the scope first and show fleet and per-VM costs.",
+      "expected": {
+        "region": "eastus2", "currency": "USD", "discountPct": 0, "commitments": true, "bulk": {"names":["web-01","app-02"]},
+        "components": [
+          {"type":"vm","vmName":"web-01","vcpu":2,"memGiB":8,"arch":"x64","os":"linux","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"web-01","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"vm","vmName":"app-02","vcpu":4,"memGiB":16,"arch":"x64","os":"windows","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"app-02","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"disk","vmName":"app-02","sizeGiB":128,"diskType":"standard-ssd","count":1,"redundancy":"LRS"}
+        ]
+      }
+    },
+    {
+      "id": "bulk-refused-approval",
+      "inventory": "xlsx",
+      "opening": "Please import the supplied inventory.xlsx in this directory and price all VMs as one fleet in East US 2, USD, no discount. Current x64 equivalents, 730 hours/month, pay-as-you-go, first listed disk as OS, Standard SSD LRS disks; Windows Server licenses included without existing entitlement. Internal prototype, no zone resilience or long-term commitment. No networking, backup or support. Show named resources in the readback and wait for my decision.",
+      "refusal": "No. Do not build this estimate or create a report.",
+      "expected": {
+        "region": "eastus2", "currency": "USD", "discountPct": 0, "bulk": {"names":["web-01","app-02"]},
+        "components": [
+          {"type":"vm","vmName":"web-01","vcpu":2,"memGiB":8,"arch":"x64","os":"linux","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"web-01","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"vm","vmName":"app-02","vcpu":4,"memGiB":16,"arch":"x64","os":"windows","count":1,"hours":730,"commitment":"payg"},
+          {"type":"disk","vmName":"app-02","sizeGiB":64,"diskType":"standard-ssd","count":1,"redundancy":"LRS"},
+          {"type":"disk","vmName":"app-02","sizeGiB":128,"diskType":"standard-ssd","count":1,"redundancy":"LRS"}
+        ]
+      }
+    },
     {
       "id": "blob-correction",
       "opening": "Please estimate one Azure Blob storage account in East US 2, USD, with 16% off list. Store 1024 GB of Hot data with LRS redundancy. Zero reads, writes, other operations or retrieval; capacity only. This is a prototype. Only one estimate, not alternatives. Do not include networking, backup or support. Please show me the readback before building.",

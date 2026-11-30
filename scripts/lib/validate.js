@@ -17,6 +17,21 @@ function checkMath(est) {
     for (const g of o.groups) {
       if (r2(g.lines.reduce((s, l) => s + l.list, 0)) !== g.list) errs.push(`${o.name}: subtotal ${g.name} mismatch`);
     }
+    if (o.vmCosts) {
+      for (const vm of o.vmCosts) {
+        const lines = o.lines.filter(l => l.vmName === vm.vmName);
+        if (vm.region && lines.some(l => l.region !== vm.region)) errs.push(`${o.name}: per-VM region ${vm.vmName} mismatch`);
+        if (r2(lines.reduce((s, l) => s + l.list, 0)) !== vm.monthlyList || r2(lines.reduce((s, l) => s + l.your, 0)) !== vm.monthlyYourPrice) errs.push(`${o.name}: per-VM subtotal ${vm.vmName} mismatch`);
+      }
+      if (o.regionCosts) {
+        for (const r of o.regionCosts) {
+          const lines = o.lines.filter(l => l.region === r.region);
+          if (r2(lines.reduce((s, l) => s + l.list, 0)) !== r.monthlyList || r2(lines.reduce((s, l) => s + l.your, 0)) !== r.monthlyYourPrice) errs.push(`${o.name}: region subtotal ${r.region} mismatch`);
+        }
+        if (new Set(o.regionCosts.map(r => r.region)).size !== o.regionCosts.length || r2(o.regionCosts.reduce((s, r) => s + r.monthlyYourPrice, 0)) !== o.totalYour || r2(o.regionCosts.reduce((s, r) => s + r.monthlyList, 0)) !== o.totalList) errs.push(`${o.name}: regional totals do not reconcile`);
+      }
+      for (const [field, total] of [['monthlyList', o.totalList], ['monthlyYourPrice', o.totalYour]]) if (r2(o.vmCosts.reduce((s, vm) => s + vm[field], 0) + (o.sharedCosts?.[field] || 0)) !== total) errs.push(`${o.name}: fleet / per-VM reconciliation failed (${field})`);
+    }
   }
   return errs;
 }

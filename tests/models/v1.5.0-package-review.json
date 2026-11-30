@@ -1,0 +1,33 @@
+{
+  "version": "1.5.0",
+  "checkedAt": "2026-11-30T12:50:29.633Z",
+  "status": "passed",
+  "archive": "azure-pricing-skill-1.5.0.tgz",
+  "archiveSha256": "5f114338a2eafb822a2c5f0e19606824102f1a31dd15537f6d8d3d8c70a6b80f",
+  "archiveSha1": "c3d86fb62344379314623443857fe44dae2a1589",
+  "archiveIntegrity": "sha512-ntymCTCEbo0OFpuetT1D45jxGejhdIhJqy73I+fDZOn6VYvFA3nz3TgaUJ/bQtQVe8ZCeb5hgPbsbdoIBR9nzg==",
+  "packedFiles": 36,
+  "installedPayloadFiles": 35,
+  "runtimeFingerprint": "23e50326eac34dcc",
+  "runtimeDependencies": 0,
+  "rawEvidence": ".cache/release-v1.5.0",
+  "runtimes": [
+    { "node": "18.20.8", "fingerprint": "23e50326eac34dcc", "installedImport": "passed" },
+    { "node": "26.13.0", "fingerprint": "23e50326eac34dcc", "installedImport": "passed" }
+  ],
+  "checks": [
+    "Packed canonical staged Git source; every extracted file matches that source byte for byte.",
+    "npm SHA-1/SHA-512 metadata and independent SHA-256 verified.",
+    "Tests, caches, scratch, development dependencies and Git metadata are excluded.",
+    "Actual packed-package installation and update ran under Node 18 in an isolated project and home; no user installation changed.",
+    "Every installed payload file matches the archive after both install and update.",
+    "Installed version, engine seal and bundled CSV importer verified under Node 18 and Node 26.",
+    "Project status detects the isolated installation; doctor readiness text explicitly reports OK Ready."
+  ],
+  "limitations": [
+    "Packaging does not certify every model or erase historical conversation failures.",
+    "Node 18 compatibility uses 18.20.8, not every Node 18 patch.",
+    "Canonical Git LF line endings are used for publication; the engine fingerprint normalizes CRLF and agrees with the tested working copy.",
+    "This receipt alone does not establish a GitHub release or tag."
+  ]
+}

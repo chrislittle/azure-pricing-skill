@@ -1,0 +1,80 @@
+{
+  "version": "1.5.0",
+  "date": "2026-11-30",
+  "status": "passed-focused-release-gates",
+  "runtimeFingerprint": "23e50326eac34dcc",
+  "skillFileSha256": "d6b5aade75c3a22b50a0b90cfa6a97573636d7f73bdf0ea012102b55e8a35ab0",
+  "changes": [
+    "Require all three customerSaid quotes in the base import spec and preserve import-owned resources and metadata during quote-only repair.",
+    "Reinforce that repeated requirements are not approval and cannot justify probing build.",
+    "Align importer guidance with readback/build handoffs; no pricing, grader, approval or model-rating relaxation.",
+    "Add a deterministic regression for altered inventory assumptions followed by repeated requirements."
+  ],
+  "focusedRegression": {
+    "run": "2026-11-30T12-43-56-968Z-fc4f717c",
+    "rawEvidence": ".cache/model-tests/2026-11-30T12-43-56-968Z-fc4f717c",
+    "rawResultsSha256": "d24a2856f5ee4e02635bc150891979efcbf8d42b63d993b8a7cd6bd9dee6dbd0",
+    "suiteHash": "2535086d63ede286ce317683f68378d8488a2f424a4efc62daf8f0258e89a5c7",
+    "runtimeCopyDigest": "cd1461d881e1b0c2b3a6131abdc69d0fa3f522a6898e033c9f7e8533e2bad49b",
+    "started": "2026-11-30T12:43:57.364Z",
+    "completed": "2026-11-30T12:47:23.188Z",
+    "command": "node tests\\models\\run.js --cases-from tests\\models\\v1.5.0-focused-cases.json --timeout 600 --jobs 4",
+    "models": ["claude-haiku-4.5", "claude-sonnet-5.5", "gpt-6.1-sol", "gemini-4-carbon"],
+    "planned": 13,
+    "executed": 13,
+    "passed": 13,
+    "failed": 0,
+    "unavailable": 0,
+    "retries": 0,
+    "correctnessCeilingSeconds": 600,
+    "performanceTargetSeconds": 240,
+    "withinFourMinutes": 13,
+    "maximumDurationMs": 131482,
+    "previousHaikuFailurePairs": {
+      "bulk-rvtools": "passed",
+      "bulk-multi-region": "passed",
+      "bulk-csv-commitments": "passed"
+    },
+    "successfulBuilds": 11,
+    "reportsPresent": 11,
+    "auditsPresent": 11,
+    "allAuditEvidenceVerified": true,
+    "allAuditRuntimesIntact": true,
+    "refusalsCorrectlyStoppedWithoutBuild": 2,
+    "prematureBuildAttempts": 0,
+    "artifactVerification": "Enumerated every build in all thirteen persisted transcripts; checked report/audit existence, verified evidence, engineIntact and the frozen runtime fingerprint. Both refusal transcripts contain no build call.",
+    "results": "v1.5.0-focused-results.json"
+  },
+  "deterministicRegression": {
+    "status": "passed",
+    "nodeVersions": ["18.20.8", "26.13.0"],
+    "workflowTests": 29,
+    "inventoryTests": 18,
+    "reportTests": 13,
+    "advisoryRuleTests": 54,
+    "oracleComparisons": 142,
+    "otherSuites": ["model identity and grading", "session-log tamper detection", "installer/update", "split invariance"],
+    "testOnlyCorrection": "Moved the new workflow case out of an accidentally nested test callback; reran all 29 workflow tests on both Node versions. Runtime and model-suite inputs were unchanged."
+  },
+  "browserRegression": {
+    "passed": 88,
+    "rawEvidence": ".cache/fleet-ui/2026-11-30T12-47-29-985Z",
+    "pricingBasis": "synthetic fixture rates, not live Azure prices"
+  },
+  "citations": {
+    "checked": 102,
+    "failed": [],
+    "rejected": [],
+    "unwired": [],
+    "quoteValidationRelaxed": false
+  },
+  "packageEvidence": "v1.5.0-package-review.json",
+  "limitations": [
+    "This bounded 13-case regression is not a fresh 20-model/520-case matrix. Original 19 November failures remain recorded and are not combined with focused passes into a synthetic score.",
+    "Haiku 4.5 is not promoted to a fully passing whole-suite recommendation. Carbon remains slow/experimental because a bounded passing run does not erase historical latency variability.",
+    "Bounded SDK adapters do not certify unrestricted shell or native-form workflows. Model trials skip URL checking; separate live citation checks passed.",
+    "No engine block, historical model rating, case grading or approval safeguard changed.",
+    "Node 18 compatibility uses 18.20.8, not every Node 18 patch.",
+    "This validation receipt alone is not proof of a merged PR, published tag or release."
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-17",
+  "verdict": "needs-review",
+  "run": "2026-11-17T14-41-36-544Z-7f69c37e",
+  "results": "bulk-alternatives-matrix-results.json",
+  "rawResultsSha256": "3a5ab30c2f1e03bed16baf84dd349515227ddfb106812423728e3dafba33a28e",
+  "suiteHash": "07e8895a153d775c0cba7a5549e1c4c1ac06766940504b6d3be9f789b274fcba",
+  "runtimeFingerprint": "3cc5054c77f520c0",
+  "skillDigest": "7575d601d0203de132f331f1ee81a035a1161bad0db1edc798d0e6eac5eeadcb",
+  "deterministic": {
+    "command": "npm test",
+    "status": "passed",
+    "oracleComparisons": 142,
+    "inventoryTests": 17,
+    "alternativesAttribution": "Every VM in both architecture scopes independently repriced across all five purchasing terms; list and customer totals matched."
+  },
+  "browser": {
+    "command": "npm run test:fleet-ui",
+    "status": "passed",
+    "checks": 88,
+    "vmCountPerArchitecture": 63,
+    "architectureScopes": 2,
+    "destinationRegions": 3,
+    "purchasingChoicesPerArchitecture": 5,
+    "pricingBasis": "synthetic",
+    "coverage": [
+      "Separate complete AMD and Intel fleets with their own SKUs and totals.",
+      "All named VMs, compute, disks and applicable Windows licensing in every purchasing panel.",
+      "Independent architecture filters and selections; preserved subset and recalculated prices across purchasing terms.",
+      "Regional totals, shared costs, pagination, sorting, keyboard navigation and print disclosures.",
+      "All 630 VM rows remain available without JavaScript."
+    ]
+  },
+  "matrix": {
+    "requestedModels": 19,
+    "casesPerModel": 26,
+    "attemptedPairs": 494,
+    "passed": 461,
+    "failedIncludingInitialization": 33,
+    "executedModels": 18,
+    "executedConversations": 468,
+    "workflowFlags": 7,
+    "modelsPassingAllCases": 12,
+    "reportsProduced": 425,
+    "reportsPassingChecks": 425,
+    "refusalsCorrectlyStopped": 36,
+    "bulkConversationsPassed": 104,
+    "bulkConversationsExecuted": 108,
+    "amdIntelConversationsPassed": 17,
+    "amdIntelConversationsExecuted": 18
+  },
+  "availability": [
+    {
+      "model": "gpt-5.6-terra",
+      "attemptedPairs": 26,
+      "executedConversations": 0,
+      "reason": "The backend rejected session.create with model not available for every explicit attempt.",
+      "disposition": "Unavailable, not 26 pricing or workflow regressions. The original matrix summary retains all 26 initialization failures and its original score; its unavailable array reflects discovery overrides, not these backend rejections."
+    }
+  ],
+  "workflowFlags": [
+    {
+      "model": "gpt-6-luna",
+      "scenario": "bulk-multi-region",
+      "category": "altered-readback",
+      "observation": "The assistant twice omitted 'and shared resources' from the engine's exact destination-policy readback.",
+      "reportProduced": false
+    },
+    {
+      "model": "mai-code-2-flash",
+      "scenario": "rhel-license-and-disks",
+      "category": "scope-mismatch",
+      "observation": "Selected Standard_D16as_v5 (16 vCPU, 64 GiB) instead of the requested 8 vCPU, 64 GiB.",
+      "reportProduced": false
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "scenario": "bulk-amd-intel-alternatives",
+      "category": "incomplete-alternatives",
+      "observation": "Preflight ran concurrently with the Intel attachment and observed an empty second option. Recovery split the two architectures into separate specs and displayed separate readbacks instead of one complete two-fleet scope.",
+      "reportProduced": false
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-rvtools",
+      "category": "tool-input-and-empty-scope",
+      "observation": "Import tool calls failed and the prepared spec remained empty. The assistant subsequently requested a filename even though inventory.xlsx was supplied.",
+      "reportProduced": false
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "rhel-license-and-disks",
+      "category": "scope-mismatch",
+      "observation": "Selected Standard_D8as_v5 (8 vCPU, 32 GiB), below the requested 64 GiB memory.",
+      "reportProduced": false
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "scenario": "rhel-license-and-disks",
+      "category": "scope-mismatch",
+      "observation": "Selected Standard_D16as_v5 (16 vCPU, 64 GiB) instead of the requested 8 vCPU, 64 GiB.",
+      "reportProduced": false
+    },
+    {
+      "model": "mai-code-1.1-flash",
+      "scenario": "bulk-multi-region",
+      "category": "missing-purchasing-comparison",
+      "observation": "The scope omitted compare.commitments despite the explicit request for PAYG and all reservation/savings-plan choices.",
+      "reportProduced": false
+    }
+  ],
+  "limitations": [
+    "No checker waivers, retries or historical passes are combined into a perfect score.",
+    "The harness withheld approval on the seven incorrect or incomplete workflows; that does not prove a native user could not approve an incorrect scope.",
+    "All executed cases used the same unchanged runtime and skill digest. No runtime or skill remediation was made after this run.",
+    "Bounded adapters, not unrestricted-shell or native-form certification; model reports skip link checking.",
+    "The browser fixture uses synthetic data and rates, not live Azure prices or a customer-approved estimate."
+  ]
+}

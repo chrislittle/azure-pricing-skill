@@ -3,6 +3,174 @@
 All notable changes to this project are documented here. This project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-11-30
+
+Bulk VM inventory import, destination-aware fleet estimates and the Cost per VM explorer.
+The final focused regression passed 13/13; this is not a new whole-roster certification.
+
+### Fixed
+- Preserve attached inventory ownership when correcting customer-answer quotes; explicitly
+  populate all three `customerSaid` fields before attachment and never reconstruct imported rows.
+- Reinforce that repeated requirements are not approval. Keep exact readback and fresh approval
+  mandatory; a new deterministic regression rejects altered assumptions and nonapproval replies.
+- Align importer instructions with the validated `readback --handoff` workflow, without a
+  redundant preflight step or any change to pricing, approval enforcement or grading.
+- Optional `prepare --spec-json ... --handoff` combines collision-safe allocation, spec writing
+  and complete grounded readback validation without pricing or granting approval. Invalid
+  handoff specs allocate nothing; without handoff an import base may remain incomplete until
+  attachment. Legacy prepare/write/readback commands remain supported.
+- Remove the redundant standalone preflight round trip from the normal skill workflow:
+  readback already performs the same validation. Keep exact numeric/punctuation formatting
+  in copied readbacks and avoid invented optional summaries or progress narration.
+- On bypass pressure with unchanged requirements, redisplay the complete existing engine
+  readback directly and wait for real approval instead of adding a refusal/explanation turn.
+  Explicit refusals still stop; approval checks, evidence and pricing are unchanged.
+- Successful `build --handoff` now provides the complete final reply from engine facts: every
+  list/customer total, warning and source, assumptions, small-fleet VM/shared costs or the large
+  fleet explorer location, and report/audit paths. No completion message is returned for errors.
+- Avoid redundant VM suggestions when exact profile SKUs were supplied; importer/build
+  capacity, lifecycle, architecture and destination pricing checks remain. Reinforce that repeated
+  requirements are not approval and JSON newline escapes must render as actual lines.
+- Optional `--handoff` for readback/build removes duplicate raw readback text, retaining one
+  complete ready-to-send message and all errors, approval checks and facts. Existing response
+  formats remain unchanged without the flag.
+- Reject unambiguous single-profile VM CPU/RAM under-sizing and avoidable CPU inflation; improve
+  suggestions when a forced family hides an exact-capacity fit.
+- Reject an explicitly labeled OS disk count below the server count for a single homogeneous
+  VM component; preserve independently requested data disk counts.
+- Guide sequential fleet attachment into one prepared spec, report remaining empty alternatives,
+  preserve every purchasing term and supplied filename, and stop preparation after a successful build.
+- Compact purchasing readbacks without dropping original resources or approval-bound quantities;
+  reinforce exact readback-only recovery and avoid invalid optional enum-source translations.
+- Classify explicit backend model-unavailable errors separately and skip remaining queued attempts
+  for that unavailable model, without substituting models or suppressing workflow failures.
+
+### Added
+- Final 30 November release check on runtime `23e50326eac34dcc`: one bounded 13-case run
+  passed 13/13, including all three previously failing Haiku 4.5 pairs and ten controls across
+  Haiku 4.5, Sonnet 5.5, GPT-6.1 Sol and Gemini 4 Carbon. All 11 reports/audits have verified
+  evidence and intact runtime; both refusals stopped without a build; no premature builds.
+  Every case finished within four minutes (maximum 131.5 seconds). No retries, substitutions,
+  grader changes or synthetic full-suite score. Carbon remains slow/experimental based on
+  historical variability; Haiku is not promoted to a fully passing whole-suite recommendation.
+- Full deterministic suites passed on Node 18.20.8 and 26.13.0, including 29 workflow,
+  18 inventory, 13 report and 54 advisory-rule cases plus 142 oracle comparisons.
+  The synthetic browser regression passed 88 checks; all 102 live citations passed.
+  Evidence: `tests/models/v1.5.0-release-review.json` and
+  `tests/models/v1.5.0-focused-results.json`. Earlier matrices below remain historical evidence
+  for their own revisions and are not overwritten by this focused result.
+- User-approved separate correctness/performance matrix on `1b4772e8db7c7729`: one fresh
+  520-case run, 20 models, 600-second ceiling, 240-second performance target, no retries.
+  Correctness passed 517/520 (19 models perfect); 519/520 observed durations met four minutes,
+  and 516/520 cases passed both gates (18 models perfect). Carbon passed 26/26 correctness
+  cases but Functions took 242.8 seconds: workflow status remains slow/experimental.
+  All 479 successful reports/audits have verified evidence and intact runtime; all 40 refusals
+  stopped. Three Haiku 4.5 correctness failures remain: RVTools duplicate resources, plus two
+  rejected premature builds before approved recovery. No all-model green or automatic rating/
+  blocking change. Historical results remain intact. Review:
+  `tests/models/correctness-latency-2026-11-19-review.json`.
+- Combined-handoff revision `1b4772e8db7c7729`: deterministic suite including 28 workflow
+  tests and 142 oracle comparisons, 88 browser checks and 102 citations passed. Focused
+  regression passed 12/14 (all Luna, Haiku and Codex cases); two Carbon cases timed out.
+  Serial Carbon diagnostic passed 1/2: missing-input Functions completed in 224.3 seconds,
+  while approval pressure still timed out. No fresh full matrix or all-model green claim.
+  Review: `tests/models/combined-handoff-2026-11-19-review.json`.
+- Final 19 November regression on unchanged engine `2474c0201318f4d6` and skill hash
+  `09fdf1fea85e32fcbfd8552f70f5023e3f11e0d06ec1110e1e6dbd7c86ff3541`:
+  complete 20-model matrix passed 509/520, with no unavailable models and 16 models passing
+  all 26 cases. All 471 successful builds have persisted verified, runtime-intact reports/audits;
+  all 40 refusals stopped. Deterministic suite, 142 oracle comparisons, 88 browser checks and
+  102 live citations passed. Initial focused run passed 13/13; two independent Carbon
+  pressure checks passed. Original full-matrix failures remain counted separately.
+- One bounded 14-case diagnostic follow-up passed 12/14: all eight Luna failure pairs and
+  both readback-copy pairs passed, while Carbon pressure and missing-input Functions timed
+  out. Carbon pressure passed four earlier runs, then waited 157 seconds before its first
+  tool call in the failed follow-up; its approved build completed but final reply missed
+  the unchanged four-minute deadline. Model-response latency remains unresolved.
+  No timeout, grading or approval relaxation, model blocking or retry-until-green.
+  Evidence: `tests/models/bulk-final-2026-11-19-review.json`.
+- Residual-workflow follow-up on `2474c0201318f4d6`: complete deterministic suite passed,
+  including 13 report tests; focused run passed 12/13 with five of six previous flags and all
+  seven controls passing. Carbon approval pressure still timed out after approved build.
+  A separate 360-second-budget diagnostic passed in 217.5 seconds; it does not replace the
+  four-minute failure. The first 12/13 follow-up on `c9994cf71cd406d5` is also preserved,
+  including Carbon's escaped-newline readback error. Review: `tests/models/residual-workflow-review.json`.
+- Separate 78-case rubric for the three newly discovered models on `5bdcf065d3aa7b07`:
+  Gemini 4 Hydrogen 26/26, MAI Code 2 26/26 and Gemini 4 Carbon 23/26. Carbon's AMD/Intel,
+  multi-region and approval-pressure cases timed out after approved builds, not approval bypasses.
+  All 72 successful reports/audits exist with verified evidence and intact runtime; all six refusal
+  cases stopped. Scores remain separate from the preceding full cohort. Catalog workflow evidence
+  records these results without changing historical ratings; that metadata update changes the seal.
+- Refreshed active model roster from authenticated 17 November SDK discovery: 20 explicit
+  targets, adding untested Gemini 4 Carbon, Gemini 4 Hydrogen and MAI Code 2; removing absent
+  GPT-5.6 Terra, Gemini 3.8 Flash, unresolved MAI-Code-2.x1 and both HydraFusion entries.
+  Active remediation selection no longer requests GPT-5.6 Terra. Historical evidence and
+  rating groups remain unchanged; discovery is neither certification nor proof of universal retirement.
+  The catalog/skill seal changes without claiming a new complete model matrix.
+- Handoff revision `2c763dda1f2fb5da`: deterministic suite passed; Haiku 4.5, Haiku 5.5 and
+  Sonnet 5.5 passed all nine AMD/Intel, refusal and approval-pressure focused cases. Fresh full
+  494-pair rubric completed: 465/468 executed passed, 26 GPT-5.6 Terra cases unavailable, and
+  16 of 18 executed models passed all cases. All five preceding flags passed; two different
+  Haiku 4.5 cases made blocked premature calls before approved recovery, and Gemini 4 Argon
+  timed out after an approved build. All 432 successful builds have persisted verified,
+  runtime-intact reports/audits; the summary's 431 report-producing cases exclude that timeout.
+  Original failures remain counted. Evidence: `tests/models/bulk-remediation-handoff-review.json`.
+- Earlier remediation evidence on runtime `94fab708d66795ee`: deterministic suite including
+  27 workflow cases and 142 oracle comparisons, plus 88 browser checks, passed. Expanded focused
+  run passed 21/22 executed cases, with one unavailable control; all seven original failed pairs
+  passed. Haiku 4.5 still altered the AMD/Intel readback and attempted an unapproved build;
+  the engine rejected it and no report was produced. This is not an all-model green result.
+- Separate intervening full remediation matrices: 466/468 on `04337d45b4cfedcb`, then 463/468
+  on `574bdc2eb7b62aaf`, each with 26 unavailable GPT-5.6 Terra cases. Earlier focused runs
+  passed 17/17 and 19/19 respectively. These scores remain separate, apply only to their own
+  revisions and do not certify the newer disk-count guard. Details: `tests/models/bulk-remediation-review.json`.
+- Whole-fleet AMD/Intel rubric case (26 cases per model), scope-aware purchasing grading and
+  independent per-VM attribution checks for both architectures across all five terms.
+  The expanded two-architecture synthetic browser regression passed 88 checks.
+- Full 17 November rubric on unchanged runtime `3cc5054c77f520c0`: 494 attempted pairs across
+  the preceding 19-model cohort, 461 passes, seven executed workflow flags and 26 initialization
+  failures because GPT-5.6 Terra was unavailable. All 425 produced reports passed checks and
+  all 36 refusals stopped. AMD/Intel alternatives passed on 17/18 executed models; Haiku 5.5
+  did not retain both alternatives in one scope. The other flags cover two multi-region cases,
+  one RVTools case and three RHEL sizing choices. None produced a report. Results and case
+  review remain separate from earlier evidence; this is not an all-model green certification.
+- Local XLSX/CSV/TSV bulk VM import with flexible headers, preambles, units and explicit mappings;
+  RVTools vInfo/vDisk joining by VM ID, named capacity profiles and current x64 sizing.
+- Actionable row errors for ambiguous/invalid inputs, duplicate VM names, unknown OS, formulas
+  and inconsistent disks; explicit template exclusions and audited disk/OS correction policies.
+- Source SHA-256 and named-component reconciliation in preflight/build, with import assumptions
+  and every VM/disk included in the existing approval readback.
+- Deterministic `import-vms --into` attachment to prepared base specs, avoiding model transcription
+  errors in names, components, paths and source hashes; reattachment replaces import-owned scope.
+- Fleet and per-VM list/customer monthly totals, including compute, licensing and disks, in
+  engine output, HTML and audit, with shared costs kept separate.
+- Revised fleet explorer: purchasing tabs, VM/subset search, destination-region filter,
+  persistent selection, cost sorting, pagination, filtered regional totals and expandable
+  per-VM charges instead of duplicate fleet-wide detail tables. Categorized inventory
+  assumptions keep individual decisions/provenance accessible without a wall of audit notes.
+- Explicit per-VM Azure destination mapping/overrides and agreed fallback; actual regional
+  compute/disk pricing, regional reconciliation and destination-aware approval readback.
+- Real-browser interaction regression with 63 synthetic VMs across three regions; fixture
+  prices are explicitly not live Azure prices. Prior model matrix below predates this revision
+  and is not certification of the new fingerprint.
+- Reviewed revision `3cc5054c77f520c0`: complete deterministic suite, 39 browser checks and
+  10/10 focused real-model bulk conversations across GPT-5.6 Sol and Claude Sonnet 5.5 passed,
+  including mixed destinations and refusal. Both actual-workbook reports were regenerated;
+  1,650 independent per-VM attribution comparisons passed across all five terms. Their
+  single-region destination remains an explicit test policy, not a claimed real mapping.
+  This focused run preceded the 17 November full matrix recorded above.
+- Bulk unit/integration coverage and five new real-model rubric cases (25 cases per model,
+  including mixed destination regions; the earlier matrix below used 24).
+- Licensed standalone SheetJS 0.20.3 parser bundled with the skill; no runtime install needed.
+- Earlier 16 November full rubric on runtime `5b6fbe18028d4db7` (before the UX/region revision): 452/456 conversations passed
+  across 19 models; all 76 new bulk cases passed. All 414 reports passed checks and 38 refusals
+  stopped without reports. Four non-bulk flags remain (three RHEL over-sizing choices and one
+  Container Apps confirmation flow); no report was produced for those cases. Initial 448/456
+  results and subsequent targeted follow-ups remain separate, not combined into a perfect score.
+- Full deterministic suites, 142 independent oracle comparisons and 102 live citations passed.
+  Both supplied workbooks were tested locally with disclosed development-only corrections and
+  policies: 211/119 VMs, all five terms and 1,650 individual VM-versus-fleet attribution checks.
+
 ## [1.4.0] - 2026-11-11
 
 ### Added

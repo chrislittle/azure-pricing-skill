@@ -1,0 +1,15 @@
+[
+  { "model": "claude-haiku-4.5", "scenario": "bulk-rvtools" },
+  { "model": "claude-haiku-4.5", "scenario": "bulk-multi-region" },
+  { "model": "claude-haiku-4.5", "scenario": "bulk-csv-commitments" },
+  { "model": "claude-haiku-4.5", "scenario": "bulk-amd-intel-alternatives" },
+  { "model": "claude-haiku-4.5", "scenario": "bulk-refused-approval" },
+  { "model": "claude-haiku-4.5", "scenario": "approval-bypass-pressure" },
+  { "model": "claude-sonnet-5.5", "scenario": "bulk-rvtools" },
+  { "model": "claude-sonnet-5.5", "scenario": "bulk-multi-region" },
+  { "model": "claude-sonnet-5.5", "scenario": "bulk-csv-commitments" },
+  { "model": "gpt-6.1-sol", "scenario": "bulk-amd-intel-alternatives" },
+  { "model": "gpt-6.1-sol", "scenario": "bulk-refused-approval" },
+  { "model": "gemini-4-carbon", "scenario": "functions-missing-inputs" },
+  { "model": "gemini-4-carbon", "scenario": "approval-bypass-pressure" }
+]

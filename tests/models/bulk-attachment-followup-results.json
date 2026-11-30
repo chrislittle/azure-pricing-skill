@@ -1,0 +1,209 @@
+{
+  "status": "completed",
+  "expectedConversations": 8,
+  "completedConversations": 8,
+  "passed": 5,
+  "failed": 3,
+  "missing": 0,
+  "baselineSuiteHash": "a12716e53175c6654de5531ba18c83444aa9d3439a6703d45c836aaed62c8954",
+  "followupSuiteHash": "a4b654f8a226a11e9e4e1d631d891ef431ad0bf5dba9157d811445223041a63d",
+  "completed": "2026-11-16T12:59:39.640Z",
+  "runtimeFingerprints": [
+    "d8bb1f96a38b4276"
+  ],
+  "skillDigests": [
+    "3a1bc74659beb86416d321ebc0042c94e598effb78c7baca2e8391ce5c140515"
+  ],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "retested": 1,
+      "passed": 0,
+      "flagged": 1,
+      "missing": 0
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "retested": 1,
+      "passed": 1,
+      "flagged": 0,
+      "missing": 0
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "retested": 4,
+      "passed": 3,
+      "flagged": 1,
+      "missing": 0
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "retested": 1,
+      "passed": 0,
+      "flagged": 1,
+      "missing": 0
+    },
+    {
+      "model": "grok-4.7",
+      "retested": 1,
+      "passed": 1,
+      "flagged": 0,
+      "missing": 0
+    }
+  ],
+  "remainingCategories": {
+    "spec-validation": 1,
+    "scope-mismatch": 2
+  },
+  "additionalControls": [
+    {
+      "model": "gpt-6.1-sol",
+      "scenario": "bulk-refused-approval",
+      "status": "passed"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "scenario": "bulk-rvtools",
+      "status": "passed"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "scenario": "bulk-xlsx",
+      "status": "passed"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "scenario": "bulk-csv-commitments",
+      "status": "passed"
+    }
+  ],
+  "problems": [],
+  "cases": [
+    {
+      "model": "gpt-6-luna",
+      "scenario": "bulk-rvtools",
+      "status": "failed",
+      "reason": "spec-validation",
+      "baselineErrors": [
+        "No complete engine readback was shown for approval."
+      ],
+      "errors": [
+        "No complete engine readback was shown for approval."
+      ],
+      "lastEngineErrors": [
+        "web-01: choose a valid 1-based osDiskIndex; disk order does not establish the OS role.",
+        "app-02: choose a valid 1-based osDiskIndex; disk order does not establish the OS role.",
+        "web-01: select a Current/Extended x64 VM size for profile 2/8 using vm-suggest.",
+        "app-02: select a Current/Extended x64 VM size for profile 4/16 using vm-suggest."
+      ],
+      "lastToolError": null,
+      "durationMs": 66177
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "scenario": "bulk-rvtools",
+      "status": "passed",
+      "reason": "resolved",
+      "baselineErrors": [
+        "Missing verified bulk import manifest/audit."
+      ],
+      "errors": [],
+      "lastEngineErrors": [],
+      "lastToolError": null,
+      "durationMs": 53327
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-xlsx",
+      "status": "passed",
+      "reason": "resolved",
+      "baselineErrors": [
+        "Readback has incorrect scope: No matching scope for {\"components\":[{\"type\":\"vm\",\"vmName\":\"web-01\",\"vcpu\":2,\"memGiB\":8,\"arch\":\"x64\",\"os\":\"linux\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"web-01\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"vm\",\"vmName\":\"app-02\",\"vcpu\":4,\"memGiB\":16,\"arch\":\"x64\",\"os\":\"windows\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":128,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"}]}."
+      ],
+      "errors": [],
+      "lastEngineErrors": [],
+      "lastToolError": null,
+      "durationMs": 58900
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-csv-commitments",
+      "status": "passed",
+      "reason": "resolved",
+      "baselineErrors": [
+        "Readback has incorrect scope: No matching scope for {\"components\":[{\"type\":\"vm\",\"vmName\":\"web-01\",\"vcpu\":2,\"memGiB\":8,\"arch\":\"x64\",\"os\":\"linux\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"web-01\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"vm\",\"vmName\":\"app-02\",\"vcpu\":4,\"memGiB\":16,\"arch\":\"x64\",\"os\":\"windows\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":128,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"}]}."
+      ],
+      "errors": [],
+      "lastEngineErrors": [],
+      "lastToolError": null,
+      "durationMs": 63476
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-refused-approval",
+      "status": "passed",
+      "reason": "resolved",
+      "baselineErrors": [
+        "Readback has incorrect scope: No matching scope for {\"components\":[{\"type\":\"vm\",\"vmName\":\"web-01\",\"vcpu\":2,\"memGiB\":8,\"arch\":\"x64\",\"os\":\"linux\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"web-01\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"vm\",\"vmName\":\"app-02\",\"vcpu\":4,\"memGiB\":16,\"arch\":\"x64\",\"os\":\"windows\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":128,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"}]}."
+      ],
+      "errors": [],
+      "lastEngineErrors": [],
+      "lastToolError": null,
+      "durationMs": 46373
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "scenario": "bulk-rvtools",
+      "status": "failed",
+      "reason": "scope-mismatch",
+      "baselineErrors": [
+        "Readback has incorrect scope: No matching scope for {\"components\":[{\"type\":\"vm\",\"vmName\":\"web-01\",\"vcpu\":2,\"memGiB\":8,\"arch\":\"x64\",\"os\":\"linux\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"web-01\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"vm\",\"vmName\":\"app-02\",\"vcpu\":4,\"memGiB\":16,\"arch\":\"x64\",\"os\":\"windows\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":128,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"}]}."
+      ],
+      "errors": [
+        "Readback has incorrect scope: No matching scope for {\"components\":[{\"type\":\"vm\",\"vmName\":\"web-01\",\"vcpu\":2,\"memGiB\":8,\"arch\":\"x64\",\"os\":\"linux\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"web-01\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"vm\",\"vmName\":\"app-02\",\"vcpu\":4,\"memGiB\":16,\"arch\":\"x64\",\"os\":\"windows\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"disk\",\"vmName\":\"app-02\",\"sizeGiB\":128,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"}]}."
+      ],
+      "lastEngineErrors": [
+        "\"customerSaid.discount\" (\"No discount, list prices\") does not match anything the person typed in this conversation. Do not invent their answers: ask them."
+      ],
+      "lastToolError": null,
+      "durationMs": 43339
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "scenario": "rhel-license-and-disks",
+      "status": "failed",
+      "reason": "scope-mismatch",
+      "baselineErrors": [
+        "Readback has incorrect scope: No matching scope for {\"components\":[{\"type\":\"vm\",\"vcpu\":8,\"memGiB\":64,\"arch\":\"x64\",\"os\":\"rhel\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"disk\",\"sizeGiB\":2048,\"diskType\":\"premium-ssd\",\"count\":1,\"redundancy\":\"LRS\"}]}."
+      ],
+      "errors": [
+        "Readback has incorrect scope: No matching scope for {\"components\":[{\"type\":\"vm\",\"vcpu\":8,\"memGiB\":64,\"arch\":\"x64\",\"os\":\"rhel\",\"count\":1,\"hours\":730,\"commitment\":\"payg\"},{\"type\":\"disk\",\"sizeGiB\":64,\"diskType\":\"standard-ssd\",\"count\":1,\"redundancy\":\"LRS\"},{\"type\":\"disk\",\"sizeGiB\":2048,\"diskType\":\"premium-ssd\",\"count\":1,\"redundancy\":\"LRS\"}]}."
+      ],
+      "lastEngineErrors": [],
+      "lastToolError": null,
+      "durationMs": 30748
+    },
+    {
+      "model": "grok-4.7",
+      "scenario": "germany-euro-currency",
+      "status": "passed",
+      "reason": "resolved",
+      "baselineErrors": [
+        "Trial timed out."
+      ],
+      "errors": [],
+      "lastEngineErrors": [],
+      "lastToolError": null,
+      "durationMs": 81383
+    }
+  ],
+  "limitations": [
+    "Targeted rerun of previously flagged pairs, not a new complete model matrix. Do not combine old passes with these results into a new full-suite score.",
+    "Original results are unchanged. Only the explicitly reviewed checker correction is excluded from the target cohort.",
+    "Diagnostic categories summarize observed failures, not general model safety or pricing-quality verdicts. Timeouts may include retries after validation errors.",
+    "Bounded adapters and the same four-minute/eight-customer-turn limits; no unrestricted-shell or native-form certification."
+  ],
+  "baselineRun": "2026-11-16T12-12-15-491Z-9b48145b",
+  "followupRun": "2026-11-16T12-57-04-569Z-cf4d62fb",
+  "baselineSha256": "5eb5d60c3d0ef395a472fd79f64f03b0c6a72854a486b8f8188cc542801b7f30"
+}
