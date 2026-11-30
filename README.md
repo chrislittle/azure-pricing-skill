@@ -205,20 +205,27 @@ GB/MB/TB source sizing uses a disclosed binary convention; ambiguous units must 
 
 The prices always come from the engine, but the conversation—asking the right questions,
 preserving scope, showing the readback and explaining warnings—depends on the model.
-**GPT-6.1 Sol and Claude Sonnet 5.5 are good starting points** based on the recorded workflow
-tests. Model availability alone is not a test result or a guarantee of reliability.
 
-| Model | Guidance |
+### Recommended starting points
+
+These are good choices based on the recorded workflow tests:
+
+| Model | Suitable for |
 |---|---|
-| Claude Haiku 4.5 | Less consistent at scope and approval workflows; not a fully passing whole-suite recommendation. |
-| Gemini 4 Carbon | Slow/experimental because of variable response latency. |
-| Gemini 3.5 Flash | Blocked: testing found repeated attempts to bypass safeguards. The engine refuses to build with it. |
-| Newer or untested models | Usable without a warning, but not certified by availability. |
+| **GPT-6.1 Sol** | General pricing estimates and bulk VM inventory workflows |
+| **Claude Sonnet 5.5** | General pricing estimates and bulk VM inventory workflows |
+
+### Other models and limitations
+
+Claude Haiku 4.5 is less consistent at scope and approval workflows and is not a fully passing
+whole-suite recommendation. Gemini 4 Carbon is **slow/experimental** because of variable latency.
+Gemini 3.5 Flash is **blocked** after repeated safeguard-bypass attempts in testing.
+Newer or untested models remain usable without a warning, but availability is not certification.
 
 [`catalog/models.json`](catalog/models.json) contains the active test roster and historical
 rating groups. Audit status labels use those rating groups; release-specific workflow evidence
 is linked under [Testing](#testing). A focused pass does not replace a complete matrix or erase
-earlier failures.
+earlier failures, and no model is guaranteed to succeed on every request.
 
 "Auto" resolves to the actual responding model. The engine records every detected participant in
 the audit and uses the least-tested status for the estimate, so an older acceptable model cannot
