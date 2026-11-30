@@ -201,7 +201,28 @@ This is capacity-based pricing, **not an Azure Migrate assessment or utilization
 rightsizing**. Source OS labels do not establish Azure compatibility or license entitlements.
 GB/MB/TB source sizing uses a disclosed binary convention; ambiguous units must be clarified.
 
-**Latest correctness/performance matrix, 19 November 2026:** one fresh, no-retry run on
+**v1.5.0 release check, 30 November 2026:** the final runtime `23e50326eac34dcc`
+passed a single bounded **13/13** focused regression across Haiku 4.5, Sonnet 5.5,
+GPT-6.1 Sol and Gemini 4 Carbon. All three previously failing Haiku import/readback pairs
+passed, along with ten controls covering complete architecture alternatives, refusal,
+approval pressure and missing inputs. All **11 reports/audits** retain verified evidence
+and intact runtime; both refusals stopped without a build, and no premature build was attempted.
+All thirteen cases met the four-minute target (maximum **131.5 seconds**).
+
+The final instructions preserve import ownership during customer-quote repair and emphasize
+that repeated requirements are not approval. Pricing, engine safeguards and grading are unchanged.
+The deterministic suites passed on **Node 18.20.8 and 26.13.0**, including 142 oracle comparisons;
+all **88 browser checks** and **102 live citations** passed.
+See the [focused results](tests/models/v1.5.0-focused-results.json),
+[release review](tests/models/v1.5.0-release-review.json) and
+[packed-install verification](tests/models/v1.5.0-package-review.json).
+
+This is **not a new 520-case matrix or an all-model certification**. Earlier failures remain
+recorded; Haiku 4.5 is not promoted to a fully passing whole-suite recommendation, and Carbon
+remains **slow/experimental** because of its historical latency variability. No retries,
+model substitutions, approval/grading relaxation or automatic model-rating changes were used.
+
+**Preceding full correctness/performance matrix, 19 November 2026:** one fresh, no-retry run on
 `1b4772e8db7c7729` completed all **520 cases across 20 models** with the explicitly approved
 600-second correctness ceiling and a separate 240-second performance target.
 **Correctness: 517/520**, with 19 models passing all 26 cases. **Observed duration: 519/520**
@@ -219,7 +240,8 @@ approved reports, but remain failures. The RVTools case produced no report.
 All **479** successful builds have persisted reports/audits with verified evidence and intact
 runtime; **40/40** refusal cases stopped without reports. There were no unavailable models,
 retries, substitutions or grader/approval changes. Historical strict-budget failures remain
-unchanged. **Not all-model green: Haiku 4.5's three correctness cases remain open.**
+unchanged. **That full-matrix result was not all-model green.** The three Haiku pairs passed
+the separate 30 November focused check above; that does not replace or regrade this matrix.
 See the [correctness matrix](tests/models/correctness-600-matrix-2026-11-19-results.json),
 [separate performance results](tests/models/correctness-600-performance-2026-11-19-results.json)
 and [review](tests/models/correctness-latency-2026-11-19-review.json). Performance describes
@@ -640,6 +662,14 @@ Run any of them as `npx github:chrislittle/azure-pricing-skill <command>`.
 ```bash
 npx github:chrislittle/azure-pricing-skill update
 ```
+
+For the reproducible **v1.5.0** release:
+
+```bash
+npx --yes github:chrislittle/azure-pricing-skill#v1.5.0 update --global
+```
+
+Use `init` instead of `update` for a new installation. Restart your agent after updating.
 
 ### Uninstalling
 

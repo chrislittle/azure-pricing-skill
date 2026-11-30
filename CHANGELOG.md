@@ -3,9 +3,18 @@
 All notable changes to this project are documented here. This project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.5.0] - 2026-11-30
+
+Bulk VM inventory import, destination-aware fleet estimates and the Cost per VM explorer.
+The final focused regression passed 13/13; this is not a new whole-roster certification.
 
 ### Fixed
+- Preserve attached inventory ownership when correcting customer-answer quotes; explicitly
+  populate all three `customerSaid` fields before attachment and never reconstruct imported rows.
+- Reinforce that repeated requirements are not approval. Keep exact readback and fresh approval
+  mandatory; a new deterministic regression rejects altered assumptions and nonapproval replies.
+- Align importer instructions with the validated `readback --handoff` workflow, without a
+  redundant preflight step or any change to pricing, approval enforcement or grading.
 - Optional `prepare --spec-json ... --handoff` combines collision-safe allocation, spec writing
   and complete grounded readback validation without pricing or granting approval. Invalid
   handoff specs allocate nothing; without handoff an import base may remain incomplete until
@@ -37,6 +46,19 @@ All notable changes to this project are documented here. This project uses
   for that unavailable model, without substituting models or suppressing workflow failures.
 
 ### Added
+- Final 30 November release check on runtime `23e50326eac34dcc`: one bounded 13-case run
+  passed 13/13, including all three previously failing Haiku 4.5 pairs and ten controls across
+  Haiku 4.5, Sonnet 5.5, GPT-6.1 Sol and Gemini 4 Carbon. All 11 reports/audits have verified
+  evidence and intact runtime; both refusals stopped without a build; no premature builds.
+  Every case finished within four minutes (maximum 131.5 seconds). No retries, substitutions,
+  grader changes or synthetic full-suite score. Carbon remains slow/experimental based on
+  historical variability; Haiku is not promoted to a fully passing whole-suite recommendation.
+- Full deterministic suites passed on Node 18.20.8 and 26.13.0, including 29 workflow,
+  18 inventory, 13 report and 54 advisory-rule cases plus 142 oracle comparisons.
+  The synthetic browser regression passed 88 checks; all 102 live citations passed.
+  Evidence: `tests/models/v1.5.0-release-review.json` and
+  `tests/models/v1.5.0-focused-results.json`. Earlier matrices below remain historical evidence
+  for their own revisions and are not overwritten by this focused result.
 - User-approved separate correctness/performance matrix on `1b4772e8db7c7729`: one fresh
   520-case run, 20 models, 600-second ceiling, 240-second performance target, no retries.
   Correctness passed 517/520 (19 models perfect); 519/520 observed durations met four minutes,

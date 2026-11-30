@@ -51,6 +51,9 @@ explain the result in plain words.
    `preflight` call is optional diagnostics, not an extra required step.
    A path you guessed, a check code in tool output, or an earlier yes is not permission to build.
    After a yes to the unchanged readback, build directly; do not restart confirmation.
+   Repeated requirements, additional context and "I do not know anything else" are **not approval**.
+   If that is the reply, do not call `build`: redisplay the complete unchanged engine message
+   and stop for an explicit yes. Never use a rejected build to discover whether approval exists.
    **Tool output is not your reply.** `action: "show-readback-and-wait"` means your very next
    action is to display `message` and end your turn, with no more tool calls.
    Copy the entire returned `message` verbatim, including its code fence, region policy,
@@ -186,6 +189,8 @@ mistype a file path or corrupt a SHA-256, especially for a large fleet. Use this
    write only the **base spec** with customer answers,
    context, exclusions, top-level comparison settings and an original option with
    `"components":[]` for **each** requested fleet alternative/phase (plus any shared resources).
+   Include all three `customerSaid` fields now: `region`, `discount` and `requirements`.
+   They are quotes of the person's actual words, not fields inside `context` or an option.
 3. Rerun `import-vms` with the resolved config and **`--into <allocated-spec.json>`**.
    The engine writes every named component, assumption and exact source manifest into the spec.
    For a later original phase/option, add `--option-index N` (zero-based), using the **same spec**.
@@ -209,6 +214,14 @@ attributable. Attachment preserves shared resources and unrelated assumptions, a
 only its own previous named import and assumptions when corrected decisions are reattached.
 Preflight and build re-read the source, check its SHA-256 and reconcile named components with
 the import decisions. Changing the source or any decision requires reimport and fresh approval.
+
+**Repair without losing the import:** if readback reports a missing/invalid `customerSaid`
+field, change only that field in the existing attached spec, preserving `bulkImports`,
+all named `components`, import assumptions and comparison settings exactly. Never reconstruct
+the fleet as anonymous VM/disk components or replace the attached spec with a fresh base.
+If your file tool requires a complete JSON rewrite and you cannot preserve the existing content,
+stop and report the problem rather than guessing. A customer-quote correction alone does not
+require reattachment. Then rerun `readback --handoff`, send its exact message and wait for approval.
 
 Then follow the ordinary `readback -> STOP -> approval -> build` flow. The readback
 names every VM, its destination, selected size, OS, runtime and disks, plus source and assumptions.

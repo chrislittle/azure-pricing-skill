@@ -315,6 +315,25 @@ try {
     fs.writeFileSync(file, JSON.stringify(invalid));
     assert.equal(cli(['build', file, '--out', path.join(work, 'invalid-recovery.html'), '--compact'], 2).data.recovery, undefined, 'schema errors must be fixed before offering confirmation recovery');
   });
+  test('repeated requirements cannot approve an altered inventory-style readback', () => {
+    const s = reset(), file = path.join(work, 'repeated-requirements.json');
+    s.assumptions = ['Workbook GB/MB/TB sizing labels use binary units (GiB/MiB/TiB); no utilization-based rightsizing.'];
+    fs.writeFileSync(file, JSON.stringify(s));
+    const rb = cli(['readback', file, '--handoff', '--compact']).data;
+    event('assistant.message', { content: rb.message.replace('no utilization-based rightsizing.', 'no rightsizing.') }); save();
+    reply('Linux server with 32 GiB in East US 2, no discount. I do not know anything else.');
+    const out = path.join(work, 'repeated-requirements.html');
+    const rejected = cli(['build', file, '--out', out, '--handoff', '--compact'], 2).data;
+    assert.equal(rejected.ok, false);
+    assert.equal(rejected.stage, 'spec');
+    assert.equal(rejected.recovery.message, rb.message);
+    assert.equal(fs.existsSync(out), false);
+    event('assistant.message', { content: rb.message }); save();
+    reply('Linux server with 32 GiB in East US 2, no discount. I do not know anything else.');
+    assert.equal(cli(['readback', file, '--handoff', '--compact']).data.confirmation.status, 'required');
+    event('assistant.message', { content: rb.message }); save(); reply('yes');
+    assert.deepEqual(validateSpec(s), []);
+  });
   test('pressure recovery diagnoses a framed redisplay instead of blaming a stale refusal', () => {
     const s = reset(), file = path.join(work, 'pressure-recovery.json');
     fs.writeFileSync(file, JSON.stringify(s));

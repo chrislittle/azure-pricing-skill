@@ -1,6 +1,6 @@
 {
   "name": "azure-pricing-skill",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "AI agent skill for Azure pricing estimates: plain-language interview, live Azure Retail Prices, customer discounts, Microsoft-cited advice, one finished HTML estimate. Zero runtime dependencies.",
   "keywords": [
     "azure",
