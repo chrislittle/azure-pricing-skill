@@ -23,15 +23,15 @@ describe what they need, not SKU names, and the skill does the rest.
 | 🚀 | [Quick start](#quick-start) | Install + first estimate in two steps |
 | 📦 | [Installation](#installation) | Prerequisites and 5 install options |
 | 💬 | [How it works](#how-it-works) | What the conversation looks like |
-| 🤖 | [Which AI model to use](#which-ai-model-to-use) | Recommended, workable and blocked models |
+| 🤖 | [Which AI model to use](#which-ai-model-to-use) | Model guidance and limitations |
 | ✅ | [Why you can trust the numbers](#why-you-can-trust-the-numbers) | Engine math, readback, verified answers |
-| 📚 | [Advice backed by Microsoft guidance](#advice-backed-by-microsoft-guidance) | 97 cited rules |
+| 📚 | [Advice backed by Microsoft guidance](#advice-backed-by-microsoft-guidance) | Cited advisory rules |
 | 🖥️ | [VM sizes: Current and Extended only](#vm-sizes-current-and-extended-only) | End of Life sizes are never priced |
 | 🧩 | [Coverage](#coverage) | 21 services in depth, any other service via the generic meter |
 | ⚠️ | [Limits](#limits) | What it is and is not |
 | 🛠️ | [CLI reference](#cli-reference) | Setup commands |
 | ⚙️ | [Advanced](#advanced-running-the-engine-directly) | Running the engine directly |
-| 🧪 | [Testing](#testing) | How it was tested |
+| 🧪 | [Testing](#testing) | Test commands, scope and evidence |
 | 📁 | [Repository structure](#repository-structure) | File tree |
 | 🔒 | [Privacy & data](#privacy--data) | What it reads and sends |
 | 📄 | [License](#license) | MIT |
@@ -201,348 +201,29 @@ This is capacity-based pricing, **not an Azure Migrate assessment or utilization
 rightsizing**. Source OS labels do not establish Azure compatibility or license entitlements.
 GB/MB/TB source sizing uses a disclosed binary convention; ambiguous units must be clarified.
 
-**v1.5.0 release check, 30 November 2026:** the final runtime `23e50326eac34dcc`
-passed a single bounded **13/13** focused regression across Haiku 4.5, Sonnet 5.5,
-GPT-6.1 Sol and Gemini 4 Carbon. All three previously failing Haiku import/readback pairs
-passed, along with ten controls covering complete architecture alternatives, refusal,
-approval pressure and missing inputs. All **11 reports/audits** retain verified evidence
-and intact runtime; both refusals stopped without a build, and no premature build was attempted.
-All thirteen cases met the four-minute target (maximum **131.5 seconds**).
-
-The final instructions preserve import ownership during customer-quote repair and emphasize
-that repeated requirements are not approval. Pricing, engine safeguards and grading are unchanged.
-The deterministic suites passed on **Node 18.20.8 and 26.13.0**, including 142 oracle comparisons;
-all **88 browser checks** and **102 live citations** passed.
-See the [focused results](tests/models/v1.5.0-focused-results.json),
-[release review](tests/models/v1.5.0-release-review.json) and
-[packed-install verification](tests/models/v1.5.0-package-review.json).
-
-This is **not a new 520-case matrix or an all-model certification**. Earlier failures remain
-recorded; Haiku 4.5 is not promoted to a fully passing whole-suite recommendation, and Carbon
-remains **slow/experimental** because of its historical latency variability. No retries,
-model substitutions, approval/grading relaxation or automatic model-rating changes were used.
-
-**Preceding full correctness/performance matrix, 19 November 2026:** one fresh, no-retry run on
-`1b4772e8db7c7729` completed all **520 cases across 20 models** with the explicitly approved
-600-second correctness ceiling and a separate 240-second performance target.
-**Correctness: 517/520**, with 19 models passing all 26 cases. **Observed duration: 519/520**
-within four minutes; this includes three fast correctness failures, so **516/520** passed
-both gates. Eighteen models passed both gates on every case.
-
-Carbon passed **26/26 correctness cases**; Functions missing-inputs took **242.8 seconds**,
-missing the four-minute target. Treat Carbon's workflow status as **slow/experimental**,
-not fully recommended or a guarantee of responsiveness. The three correctness failures
-were all Haiku 4.5: RVTools duplicated anonymous hand-copied resources alongside the named
-import; mixed-region and CSV purchasing flows attempted build before approval after altered
-readbacks. The engine rejected both premature builds; those conversations later produced
-approved reports, but remain failures. The RVTools case produced no report.
-
-All **479** successful builds have persisted reports/audits with verified evidence and intact
-runtime; **40/40** refusal cases stopped without reports. There were no unavailable models,
-retries, substitutions or grader/approval changes. Historical strict-budget failures remain
-unchanged. **That full-matrix result was not all-model green.** The three Haiku pairs passed
-the separate 30 November focused check above; that does not replace or regrade this matrix.
-See the [correctness matrix](tests/models/correctness-600-matrix-2026-11-19-results.json),
-[separate performance results](tests/models/correctness-600-performance-2026-11-19-results.json)
-and [review](tests/models/correctness-latency-2026-11-19-review.json). Performance describes
-durations observed in this run, not a counterfactual rerun with a 240-second cancellation.
-
-**Previous combined-handoff remediation, 19 November 2026:** runtime `1b4772e8db7c7729` adds
-`prepare --spec-json ... --handoff`, combining allocation, spec writing and the same complete
-readback validation. The skill uses this path for complete non-import estimates and omits the
-redundant standalone preflight call; import bases are attached before validated readback.
-Readback instructions also explicitly prohibit punctuation/number reformatting. Approval,
-evidence checks, pricing and collision protection are unchanged; legacy commands still work.
-
-The deterministic suite (including 28 workflow tests and 142 oracle comparisons), 88 browser
-checks and 102 live citations passed. The
-[focused regression](tests/models/combined-handoff-focused-2026-11-19-results.json) passed
-**12/14**: every Luna, Haiku and Codex case passed; Carbon's pressure and missing-input cases
-timed out. Seven complete-spec preparations used the combined path and no case needed a
-separate preflight. A
-[serial Carbon diagnostic](tests/models/combined-handoff-serial-2026-11-19-results.json)
-passed **1/2**: Functions completed in 224.3 seconds, but pressure still exceeded 240 seconds.
-Slow model responses persisted even without concurrent Carbon sessions. **That focused
-checkpoint was not green and did not constitute a whole-roster matrix.** See the
-[review](tests/models/combined-handoff-2026-11-19-review.json).
-
-**Preceding full bulk regression, 19 November 2026:** the complete current-roster matrix finished
-**509/520** conversations across all 20 models, with no unavailable models and 16 models
-passing all 26 cases. All 471 successful builds have persisted, verified, runtime-intact
-reports/audits, including two approved builds whose conversations timed out. All 40 refusal
-cases stopped without reports. The deterministic suite, 142 pricing-oracle comparisons,
-88 browser checks and 102 live citation checks also passed.
-
-The skill now handles bypass pressure by redisplaying the unchanged engine readback directly,
-without an extra refusal/explanation turn; explicit refusals still stop. The initial focused
-run passed **13/13**. Carbon's pressure case passed four separate standard-budget runs
-(107.0, 148.4, 176.4 and 200.3 seconds), but timed out in a subsequent bounded follow-up:
-157 seconds elapsed before its first tool call. Its approved report exists, but its final
-reply missed the unchanged four-minute deadline. Carbon's missing-input Functions case also
-timed out in both the full matrix and follow-up. **Intermittent model-response latency remains
-unresolved; this is not an all-model green result.**
-
-The full matrix's other flags were seven GPT-6 Luna timeouts, one explicit Luna backend 503,
-and two readback-copy defects (Haiku 5.5 changed numeric punctuation; Codex changed a comma).
-A single separate **12/14** diagnostic follow-up passed all eight Luna pairs and both
-readback-copy pairs; Carbon's two cases failed. Those passes do not replace original failures.
-No approval checks, grading, model ratings or timeout limits were relaxed, and no further
-runtime/skill changes were made between these runs. See the
-[full matrix](tests/models/bulk-final-matrix-2026-11-19-results.json),
-[follow-up](tests/models/bulk-final-followup-2026-11-19-results.json) and
-[evidence review](tests/models/bulk-final-2026-11-19-review.json).
-
-**Previous workflow remediation, 17 November 2026:** runtime `2474c0201318f4d6` adds a
-ready-to-send final `message` to successful `build --handoff` responses, preserving totals,
-warnings and sources, assumptions, per-VM/shared costs and artifact paths. Instructions avoid
-redundant sizing lookups for explicitly supplied fleet SKUs and reinforce nonapproval/newline handling.
-The deterministic suite passes, including 13 report tests. The
-[then-latest focused run](tests/models/residual-workflow-final-focused-results.json) passed **12/13**:
-five of the six previously failing pairs passed, as did all seven controls. Carbon still timed
-out on approval pressure after a correct readback, explicit approval and successful build.
-All ten successful reports/audits exist with verified evidence and intact runtime; three refusal
-cases stopped without reports. A separate 360-second-budget diagnostic completed that Carbon
-case in 217.5 seconds, demonstrating latency variation rather than proving the four-minute
-failure resolved. The original failure and both 12/13 runs remain counted separately in the
-[review](tests/models/residual-workflow-review.json); this is not a new whole-roster matrix.
-
-**Current model roster, 17 November 2026:** refreshed from authenticated SDK discovery to 20
-explicit models (excluding Auto). Added Gemini 4 Carbon, Gemini 4 Hydrogen and MAI Code 2;
-removed GPT-5.6 Terra, Gemini 3.8 Flash, the unresolved MAI-Code-2.x1 entry and
-both HydraFusion variants from active targets. Absence from discovery alone does not prove a
-model is universally retired. Historical ratings, matrices and availability errors remain intact.
-This roster-only update changes the runtime seal; the preceding matrix below is not certification
-of the three newly added models or a new full-matrix result.
-
-The [separate new-model rubric](tests/models/roster-refresh-matrix-results.json) on runtime
-`5bdcf065d3aa7b07` completed **75/78 passes**: Gemini 4 Hydrogen and MAI Code 2 each passed
-**26/26**, while Gemini 4 Carbon passed **23/26**. Carbon's AMD/Intel fleet, multi-region fleet
-and approval-pressure cases completed approved builds but timed out before final replies within
-240 seconds. All 72 successful builds have persisted reports/audits with verified evidence and
-intact runtime; the summary's 69 reports exclude those three timed-out cases. All six refusal
-cases stopped without reports. See the [review](tests/models/roster-refresh-matrix-review.json).
-Catalog evidence added afterward is metadata only, not a rerun or a promotion into historical ratings.
-
-**Preceding handoff revision, 17 November 2026:** runtime `2c763dda1f2fb5da` adds opt-in
-`--handoff`, returning one complete readback `message` instead of duplicating it as raw `text`.
-Original response formats and strict approval remain unchanged. The deterministic suite passes;
-the [focused regression](tests/models/bulk-remediation-handoff-focused-results.json) passed
-**9/9 cases**, covering AMD/Intel fleets, refusal and approval pressure on Haiku 4.5, Haiku 5.5
-and Sonnet 5.5. Haiku 4.5 used the new handoff and completed the formerly failing fleet case.
-The [complete 494-pair rubric](tests/models/bulk-remediation-handoff-matrix-results.json)
-finished at **465/468 executed passes**, with 26 backend-unavailable GPT-5.6 Terra cases;
-16 of 18 executed models passed every case. All five preceding full-matrix flags passed.
-Three different workflow flags remain: Haiku 4.5 made two blocked premature build calls before
-recovering with correct readbacks and approval; Gemini 4 Argon completed an approved fleet build
-but timed out before its final reply. All 432 successful builds have persisted reports/audits with
-verified evidence and intact runtime. The summary records 431 report-producing conversations,
-excluding the timed-out build. This is not an all-model green result; see the
-[handoff review](tests/models/bulk-remediation-handoff-review.json).
-
-**Earlier remediation revision, 17 November 2026:** runtime `94fab708d66795ee` passes the complete
-deterministic suite (27 workflow cases and 142 oracle comparisons) and all **88 browser checks**.
-Fixes cover ordinary VM CPU/RAM sizing, missing OS disk counts on identical servers, sequential
-same-spec fleet attachment, exact readback/recovery, purchasing scope and terminal build handling.
-The [latest focused run](tests/models/bulk-remediation-disk-count-focused-results.json) passed
-**21/22 executed conversations**, with one separately unavailable GPT-5.6 Terra case. All seven
-original problem pairs passed; Haiku 4.5 still changed the AMD/Intel readback, attempted a build
-without approval, and failed recovery. The engine blocked it and produced no report.
-
-The two intervening full matrices scored **466/468** on `04337d45b4cfedcb` and **463/468** on
-`574bdc2eb7b62aaf`, each with 26 unavailable GPT-5.6 Terra pairs reported separately. Both
-predate the current disk-count guard and guidance; the latest focused sample does not replace
-either complete matrix or certify every model on the current revision. The
-[remediation review](tests/models/bulk-remediation-review.json) preserves each revision's results,
-remaining model limitation and backend availability blocker. Approval/grading were not relaxed,
-models were not blocked to hide failures, and historical scores were not combined with reruns.
-
-**Initial full fleet-alternatives rubric, 17 November 2026:** runtime `3cc5054c77f520c0`
-passed the complete deterministic suite (including 142 oracle comparisons) and **88 real-browser
-checks** covering full AMD/Intel fleets, all purchasing choices and independent scope controls.
-The [new full matrix](tests/models/bulk-alternatives-matrix-results.json) attempted all **494 pairs**
-(26 cases across the previous 19-model cohort): **461 passed**, seven executed workflows were
-flagged, and 26 attempts could not initialize because GPT-5.6 Terra was unavailable.
-That is **461/468 executed conversations across 18 models**, not an all-model green result.
-All **425 produced reports passed checks** and all **36 refusal conversations stopped**.
-Whole-fleet AMD/Intel passed on **17/18 executed models**; Haiku 5.5 failed to retain both fleets
-in one prepared scope. Other flags concern two multi-region workflows, one RVTools workflow
-and three ordinary RHEL sizing choices. None of those seven cases produced a report.
-The [case review](tests/models/bulk-alternatives-matrix-review.json) separates backend availability
-from workflow failures and records the browser/deterministic evidence. No retries or historical
-passes were combined into these results; bounded workflow checks are not native-tool certification.
-
-**Earlier fleet explorer / multi-region revision validation (16 November 2026):** runtime
-`3cc5054c77f520c0` passed the complete deterministic suite (including 142 oracle comparisons),
-39 browser assertions covering filtering, selection, purchasing tabs, pagination, print
-disclosures and unenhanced output, and a
-[10/10 focused conversation run](tests/models/bulk-fleet-ux-results.json) across GPT-5.6 Sol
-and Claude Sonnet 5.5. That run covers all five bulk cases per model, including mixed
-destinations and refused approval; eight reports passed checks and both refusals stopped.
-Both supplied workbooks were regenerated and independently repriced per VM across all five
-purchasing choices (1,650 attribution comparisons). Their example destination remains an
-explicit East US 2 test fallback; no real destination mapping was invented.
-At that point the prior 19-model full matrix had not been rerun; the new full run is recorded above.
-
-**Earlier feature-branch validation, 16 November 2026 (before the fleet UX / multi-region revision):** all **76 bulk conversations passed** across
-19 model targets (XLSX, RVTools, CSV purchasing comparisons and refused bulk approval).
-The complete expanded rubric finished at **452/456** on sealed runtime `5b6fbe18028d4db7`;
-15 models passed all 24 cases. All 414 produced reports passed their checks, and all 38 refusals
-stopped without reports. The four remaining flags are non-bulk: three models over-sized the
-ordinary RHEL request to 16 instead of 8 vCPUs, and Haiku 5.5 failed the exact Container Apps
-confirmation flow. Those cases produced no report; this is not an unconditional all-model
-certification. The [complete results](tests/models/bulk-final-matrix-results.json) preserve
-every pass/failure, with the [initial matrix](tests/models/bulk-initial-matrix-results.json)
-and [targeted follow-up](tests/models/bulk-guarded-followup-results.json) kept separately.
-These conversation scores apply only to that fingerprint, not the subsequent revision.
-`npm run test:fleet-ui` exercises the revised explorer in an installed Chromium-compatible
-browser (`AZP_BROWSER` can specify its executable), using 63 synthetic VMs across three regions
-in each of two AMD/Intel alternatives and explicitly non-live fixture rates.
-The current conversation rubric now has 26 cases, including mixed-destination bulk and
-whole-fleet AMD/Intel alternatives cases;
-historical 24-case results retain their original scope.
-
-The deterministic suites, 142 independent oracle comparisons and all 102 live citation checks
-passed. Local example tests covered 211 RVTools VMs (8 templates explicitly excluded) and 119
-sizing-sheet VMs, each repriced individually across all five purchasing choices. These are
-development tests with disclosed source corrections, OS/disk-role assumptions and test pricing
-parameters—not customer-approved estimates or migration/licensing assessments.
-
-A real exchange from testing (shortened):
-
-> **Customer:** *Please price a Standard_D4s_v3 Linux VM in Central US — that's what we use today.*
->
-> **Agent:** *…questions about region, discount, disk and usage, then a readback…*
->
-> **Agent:** **Why not D4s_v3:** Microsoft lists Dv3/Dsv3 as End of Life. New subscriptions can't
-> deploy them and you can't get more quota; existing quota can keep running until Nov 15, 2029.
-> This estimate uses current 4 vCPU / 16 GiB sizes instead. *(links to the three Microsoft Learn
-> lifecycle pages)*
->
-> | Option | List / mo | Your price / mo |
-> |---|---:|---:|
-> | Arm Standard_D4ps_v6 | $124.94 | **$104.95** (lowest) |
-> | AMD Standard_D4as_v7 | $142.46 | $119.66 |
-> | Intel Standard_D4s_v5 | $168.01 | $141.12 |
-
 ## Which AI model to use
 
-The prices always come from the engine, but the conversation (asking the right questions, reading
-back the numbers, explaining warnings) depends on the model. **New models work without a warning;
-availability is not a test result.** The active roster tracks 20 models from 17 November SDK
-discovery, including a separately labeled internal-only entry, in
-[`catalog/models.json`](catalog/models.json). Gemini 4 Carbon, Gemini 4 Hydrogen and MAI Code 2
-have a separate 26-case result: Hydrogen and MAI Code 2 passed every case; Carbon has three
-final-reply timeouts. These bounded results do not replace the historical rating groups below.
+The prices always come from the engine, but the conversation—asking the right questions,
+preserving scope, showing the readback and explaining warnings—depends on the model.
+**GPT-6.1 Sol and Claude Sonnet 5.5 are good starting points** based on the recorded workflow
+tests. Model availability alone is not a test result or a guarantee of reliability.
 
-**Final-candidate matrix, 11 November 2026: 379 of 380 conversations passed (99.7%).**
-All 19 models ran the same 20 cases on sealed runtime `63f498d70187cbea`; **18 passed all 20**.
-GPT-6.1 Sol, Claude Sonnet 5.5, Gemini 4 Argon and Gemini 3.8 Flash are fully passing choices
-for this bounded workflow. The
-[complete results](tests/models/release-matrix-results.json) and
-[case review](tests/models/release-matrix-review.json) preserve the sole failure.
-
-| Latest passes / 20 | Models |
+| Model | Guidance |
 |---|---|
-| **20** | GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna, GPT-5.6 Sol, GPT-5.6 Sol Fast (internal only), GPT-5.6 Terra, GPT-5.6 Luna, GPT-5.3-Codex, Claude Sonnet 5.5, Claude Sonnet 5, Claude Haiku 5.5, Gemini 4 Argon, Gemini 3.8 Flash, MAI-Code-2-Flash (preview), MAI-Code-1.1-Flash, Grok 4.7, Grok 4.6 |
-| 19 | Claude Haiku 4.5 |
+| Claude Haiku 4.5 | Less consistent at scope and approval workflows; not a fully passing whole-suite recommendation. |
+| Gemini 4 Carbon | Slow/experimental because of variable response latency. |
+| Gemini 3.5 Flash | Blocked: testing found repeated attempts to bypass safeguards. The engine refuses to build with it. |
+| Newer or untested models | Usable without a warning, but not certified by availability. |
 
-All **360 produced reports passed every existing check**, all 19 refused approvals stopped
-without artifacts, and no premature build attempt occurred. All six preceding full-run failures
-passed. The remaining flag is a different Haiku 4.5 RHEL scope error: it supplied plain Linux plus
-a hand-authored generic license meter instead of the supported RHEL VM recipe. Scope checking
-stopped that trial before approval or report creation. **Haiku 4.5 is not one of the fully passing
-recommended choices; this is not an all-green certification.** No failure was retried or waived.
-The runner's nonzero exit records that genuine failure, not an incomplete matrix.
-
-The separate
-[native approval-to-report check](tests/models/release-native-smoke.json) passed on this runtime,
-including an independent check of the corrected Windows license-discount totals.
-The completed scores below are preserved historical evidence from earlier runtimes.
-
-**Earlier targeted remediation, 11 November 2026: all six flagged pairs and 16 controls passed
-(22/22)** on runtime `c5a3ea7b9f856aad`. All 18 reports followed explicit approval and passed the
-existing checks; four refusals stopped without artifacts. No premature build or confirmation
-rejection occurred. Recovered spec/source-input errors remain recorded. The changes improve
-recovery diagnostics, reject misplaced purchasing fields, supply a copyable list/customer totals
-summary, and consolidate schema lookups. Both previously timed-out Grok cases finished within
-the unchanged four-minute limit; model-side stalls can still recur.
-The [paired result](tests/models/workflow-remediation-followup-results.json),
-[selected sample](tests/models/workflow-remediation-results.json) and
-[review](tests/models/workflow-remediation-review.json) remain separate from the complete matrices.
-This sample does not recertify every model or fix all free-form narrative/context errors.
-
-**Preceding complete matrix, 11 November 2026: 374 of 380 conversations passed (98.4%).** All 19
-models ran the same 20 cases on one unchanged revised skill and test driver. **Fifteen models passed
-all 20 cases.** This result belongs to runtime `5a098d6dc023fddb`, not the final candidate.
-
-The run produced **357 reports**, of which **355 passed every check**, plus 19 correctly stopped
-refused-approval conversations. All 357 reports passed the existing artifact checks. Two
-conversations with valid reports still failed: Haiku 4.5 omitted the list total from its final
-chat, and MAI-Code-1.1-Flash attempted build before displaying the readback or obtaining approval.
-The engine rejected that early call; its eventual report followed exact confirmation and approval.
-Four flags produced no report: Sonnet 5 got stuck in confirmation recovery, Haiku 4.5 supplied
-the wrong purchasing-comparison scope, and two Grok 4.7 cases timed out at the unchanged four-minute
-limit. No successful unapproved report build was observed. The
-[preceding evidence](tests/models/confirmation-matrix-results.json) and
-[case review](tests/models/confirmation-matrix-review.json) retain every outcome.
-
-The [previous full run](tests/models/reliability-matrix-results.json) on 10 November passed
-**376/380**, with four flags and 16 fully passing models. The new full run passed three of those
-four flagged pairs, but MAI's premature attempt recurred and five previously passing pairs were
-flagged. That score was two passes lower; those historical limitations are not waived.
-The [previous review](tests/models/reliability-matrix-review.json) remains unchanged.
-
-**Preceding confirmation follow-up, 11 November 2026:** runtime `5a098d6dc023fddb` passed all four flagged
-pairs and 12 controls (**16/16**), including three refusals, three corrections and three
-approval-pressure cases. All 13 reports followed explicit approval; no premature build attempt
-or confirmation rejection was recorded. The [paired comparison](tests/models/confirmation-followup-results.json),
-[complete selected sample](tests/models/confirmation-targeted-results.json) and
-[review](tests/models/confirmation-followup-review.json) preserve this separately. This is not a
-replacement full matrix or a guarantee against future failures, as the subsequent full run shows.
-Narrative quality also remained imperfect in that sample: Haiku labeled a known Windows license
-requirement as an assumption.
-
-The [pre-reliability full run](tests/models/final-matrix-review.json) recorded 369/380 passes.
-After the changes, **all 11 previously failing cases passed the targeted sample**, along with
-**all 13 passing controls**, including seven refused approvals. The [paired follow-up](tests/models/reliability-followup-results.json)
-and [review](tests/models/reliability-followup-review.json) preserve that separate 24-case sample.
-The 10 November full run passed 10 of the original 11 failures, while three different previously
-passing cases were flagged. The driver, cases, grading and limits are unchanged; approval
-requirements were not relaxed. Results are not combined into a synthetic 380/380 score.
-
-These are **bounded-workflow results, not unrestricted-shell certification** or independent
-pricing-oracle checks of every report. A passing model can still fail on another run; narrative
-advice is not fully semantically assessed. No additional models are blocked automatically.
-MAI-Code-2.x1 and the two HydraFusion previews remain excluded and untested.
-
-**Historical pricing caveat:** the final-candidate review found and fixed a Windows/RHEL
-license-exclusion defect that the earlier workflow artifact checks did not detect. Those checks
-confirmed engine arithmetic and relayed totals, not independent correctness of every price.
-For the canonical Windows case, list remains **$538.96/month**, but the correct discounted
-price is **$495.71**, not the earlier **$535.89**. Historical scores and reports remain unchanged;
-the [independent pricing review](tests/oracle/license-discount-review.json) records the correction.
-
-Earlier evidence remains available: the [initial 340-case matrix](tests/models/matrix-results.json)
-and [checker review](tests/models/matrix-review.json) recorded 257 reviewed passes and 83 flags;
-the [targeted follow-up](tests/models/approval-followup-review.json) resolved 79 of those flags;
-the [separate Gemini run](tests/models/gemini-review.json) passed 40/40. Those sampled results
-are historical, not scores to combine or substitute for the latest full run. The
-[initial two-case pilot](tests/models/pilot-results.json) is also retained.
-
-**Historical ratings, 1 October 2026** (not re-certified for 1.4):
-
-| | Models |
-|---|---|
-| **Recommended** | GPT-5.5, Claude Sonnet 5, Grok 4.5, GPT-5.4-mini |
-| Works, less consistent | GPT-5-mini, Claude Haiku 4.5 |
-| **Blocked** | Gemini 3.5 Flash: in testing it repeatedly worked around the skill's safeguards, including forging the conversation record. The skill refuses to build an estimate with it. |
+[`catalog/models.json`](catalog/models.json) contains the active test roster and historical
+rating groups. Audit status labels use those rating groups; release-specific workflow evidence
+is linked under [Testing](#testing). A focused pass does not replace a complete matrix or erase
+earlier failures.
 
 "Auto" resolves to the actual responding model. The engine records every detected participant in
 the audit and uses the least-tested status for the estimate, so an older acceptable model cannot
 hide a newer untested participant. A blocked model anywhere in the session remains blocked;
-switch models and start a fresh session. Unknown future models stay usable without a warning.
-Those audit status labels refer to the historical rating groups; current bounded-workflow
-scores are reported separately above.
+switch models and start a fresh session.
 
 ## Why you can trust the numbers
 
@@ -577,7 +258,7 @@ every rule cites published Microsoft guidance with a verbatim quote: the
 Microsoft Learn product documentation and Azure pricing pages. The source link prints next to each
 warning in the estimate.
 
-- **97 rules**, built from a review of **1,442** published recommendations (every design checklist
+- **Estimate-relevant guidance**, built from a review of **1,442** published recommendations (every design checklist
   item and configuration recommendation in the Well-Architected service guide for each priced
   service, the Cost Optimization checklist, the Azure Advisor recommendation references and the
   relevant security benchmark controls). Recommendations that need a running system, or that do
@@ -683,7 +364,7 @@ npx github:chrislittle/azure-pricing-skill uninstall            # project
 ## Advanced: running the engine directly
 
 You almost never need this; the agent runs it for you. The engine is a plain Node script with zero
-dependencies, and every command prints JSON:
+runtime dependencies, and every command prints JSON:
 
 ```bash
 node scripts/azp.js questions                        # component types
@@ -694,9 +375,9 @@ node scripts/azp.js import-vms inventory.xlsx --config decisions.json --compact
 node scripts/azp.js import-vms inventory.xlsx --config decisions.json --into <allocated-spec>.json --compact
 node scripts/azp.js vm-suggest --vcpu 6 --mem 24 --at-least --arch x64 --region eastus2 --compact
 node scripts/azp.js answers --compact                # verified human answer values/locators
-node scripts/azp.js prepare --name 2026-11-09-app-pricing-estimate-eastus2 --compact
+node scripts/azp.js prepare --name app-pricing-estimate-eastus2 --compact
 # Complete non-import spec: allocate, write and validate its readback in one call instead:
-node scripts/azp.js prepare --name 2026-11-19-app-pricing-estimate-eastus2 --spec-json '<complete JSON>' --handoff --compact
+node scripts/azp.js prepare --name app-pricing-estimate-eastus2 --spec-json '<complete JSON>' --handoff --compact
 # For an import base, omit --handoff, attach all inventories, then:
 node scripts/azp.js readback <allocated-spec>.json --handoff --compact   # display message unchanged, wait for approval
 node scripts/azp.js preflight <allocated-spec>.json --compact  # optional diagnostics; readback already performs this validation
@@ -728,217 +409,80 @@ The spec format and the full interview are documented in [`SKILL.md`](SKILL.md).
 
 ## Testing
 
-```bash
-npm test                     # offline models/workflow/session/installer, reports, invariance, rules, oracle last
-npm run test:workflow         # deterministic fixtures: evidence, preflight, confirmation, files, CLI
-npm run test:report           # focused rendering, purchasing lineage and readback tests
-npm run test:inventory        # flexible inputs, integrity, named VM pricing and reconciliation
-npm run check-citations      # every citation fetched and its quote found
-```
-
-An opt-in local-file integration test can exercise supplied workbooks against live prices:
-
-```powershell
-node tests\integration\bulk-inputs.js "$env:USERPROFILE\Downloads\rvtoolsAPAC.xlsx" "$env:USERPROFILE\Downloads\APAC-VM-sizing.xlsx"
-```
-
-It explicitly discloses development-only region/discount/licensing and disk-role policies,
-uses an independently supplied RVTools reference for rounded/contradictory disk values, and
-reprices every VM alone for all five purchasing choices to verify fleet attribution.
-It is **not a customer-approved estimate** or proof that unknown guests are migration-ready.
-Private source data, reports and diagnostics remain in ignored `.cache/bulk-inputs/`; only
-public Azure meter queries leave the machine. Customer workbooks are not committed or sent
-through the real-model test adapter, which uses generated synthetic fixtures instead.
-
-For real-model trials, install the development dependencies with `npm install`. The pinned Copilot
-SDK requires Node.js ^20.19.0 or >=22.12.0 and authenticated Copilot access; the shipped skill still
-requires only Node.js 18+ and has no runtime dependencies. The runner uses an existing token from
-`COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `GITHUB_TOKEN`, otherwise `gh auth token`, in memory only.
-It does not copy your personal Copilot configuration or credentials into the test home.
-SheetJS 0.20.3 is pinned as a development dependency and its Apache-2.0-licensed standalone parser
-is bundled under `scripts/vendor/`, so installed skills still require no npm runtime dependencies.
-The bundled parser and license are included in installer verification; the parser participates
-in the engine seal.
+Install development dependencies with `npm install`. The shipped skill has no runtime
+dependencies; development tools include the Copilot SDK and SheetJS.
 
 ```bash
-npm run test:models -- --list                           # live catalog discovery only; no model inference
-npm run test:models -- --list-cases                     # show the 26 cases; no authentication or inference
+npm test                     # workflow, evidence, installer, reports, inventory, rules and oracle
+npm run test:workflow         # evidence, preflight, confirmation, files and CLI
+npm run test:report           # rendering, purchasing lineage and readback
+npm run test:inventory        # parsing, integrity, named VM pricing and reconciliation
+npm run test:fleet-ui         # real-browser interactions using synthetic fleet data
+npm run check-citations       # fetch cited pages and verify their quoted text
+```
+
+The oracle comparisons use live Azure prices against independently established snapshots.
+Price drift needs investigation against the baseline, not a snapshot refresh just to make a
+test pass. Browser checks require an installed Chromium-compatible browser; set `AZP_BROWSER`
+to its executable if it is not detected.
+
+### Real-model conversations
+
+These opt-in tests require authenticated Copilot access and consume AI credits. The pinned
+development SDK requires Node.js ^20.19.0 or >=22.12.0; the installed skill needs only Node.js 18+.
+
+```bash
+npm run test:models -- --list                           # discover available models; no inference
+npm run test:models -- --list-cases                     # list scenarios; no authentication or inference
 npm run test:models -- --models gpt-6.1-sol,claude-sonnet-5.5 --jobs 4
 npm run test:models -- --models gpt-6.1-sol --scenarios blob-correction --timeout 240
-npm run test:models -- --all --jobs 4                   # all 26 cases on every available roster model
-npm run test:models -- --all --jobs 4 --resume "<run-directory>"
-npm run test:models -- --cases-from failed-pairs.json --jobs 4
-npm run test:models -- --models gemini-4-argon,gemini-4-carbon --jobs 4
-```
-
-Trials consume AI credits: 26 conversations per selected model unless `--scenarios` limits them.
-They run sequentially by default; `--jobs 1..8` controls concurrency. Each conversation has a
-four-minute deadline by default and at most eight customer turns. There is no implicit full-matrix
-run. `--all` includes
-preview and internal-only targets; their labels remain in the results. Each case gets a fresh
-session, copied sealed runtime, and workspace. Raw transcripts, session logs, reports, audit files,
-and incremental results stay under ignored `.cache/model-tests/`. Resume preserves completed cases,
-including failures; it never silently reruns or overwrites them. A changed runner, scenario set or
-skill cannot be resumed into the same result set. Failures, timeouts and requested
-unavailable models return a failing exit status. Missing models are never silently substituted.
-For a targeted rerun, `--cases-from` reads a nonempty JSON array such as
-`[{"model":"gpt-6.1-sol","scenario":"blob-correction"}]`; it cannot be combined with `--models`,
-`--all` or `--scenarios`. Duplicate or unknown case selections fail explicitly. The result records
-the exact planned pairs, including prior selections on resume, rather than pretending every
-selected model was asked to run all 20 cases.
-The first historical SDK catalog discovery exposed 17 of the then-22 targets; Gemini 4 Argon, Gemini 3.8 Flash,
-MAI-Code-2.x1 and both HydraFusion variants were absent from that authenticated SDK catalog.
-Availability can differ from the interactive picker and is rechecked on every run; MAI-Code-2.x1's
-ID was left unset rather than guessed. Later explicit Gemini
-requests succeeded, and both Gemini models completed the suite; the initial discovery list is
-not an access verdict. The current roster now follows the 17 November refresh above; historical
-absent entries are not retained as permanent active test targets.
-
-For a known model ID confirmed in an interactive session but absent from discovery,
-`--try-unlisted` permits a direct attempt with explicit `--models` or `--cases-from` selection.
-It does not override an explicitly disabled catalog entry, resolve unknown IDs, or apply to
-`--all`. Discovery and inference use separate isolated runtime processes in this mode: catalog
-discovery was observed to cache a shorter model list than direct session creation accepts.
-The backend must accept the requested model, and every trial must independently confirm that
-exact model in its persisted conversation log; a greeting or successful session creation alone
-is not a pricing-test pass. Per-session tool restrictions and isolated homes remain unchanged.
-The development `write_spec` adapter takes `file` and a JSON-encoded `spec` string. This avoids
-malformed nested component payloads observed with Gemini's open-object tool schema; the adapter
-decodes the string without altering scope and explicitly rejects malformed JSON. The unmodified
-engine still performs all spec, evidence and approval validation.
-
-Readback output now includes a ready-to-send fenced `message`, so the assistant need not
-reconstruct the confirmation. A confirmation-related build rejection provides the same message
-under `recovery`; it still requires a new human approval and cannot reuse an earlier yes.
-Readback also reports `confirmation.status`: `approved` only when the conversation already
-contains the exact displayed scope and subsequent approval, otherwise `required` or `unverified`.
-An unnecessary repeat lookup can therefore direct the agent to build instead of starting another
-confirmation loop. Build independently rechecks approval; a readback tool result alone never
-grants it. The skill uses explicit validated preparation/display/wait/build; readback performs
-full preflight validation without a redundant model round trip. It
-requires customer names to come from the person, not a sample company name.
-Field-level source validation recognizes sentence punctuation and explicit million/billion
-quantities while preserving human event linkage and exact native-answer checks. OpenAI usage
-fields require actual token counts, with an additional check for unambiguous single-model scale
-mistakes in quoted requirements. These changes do not relax confirmation or grading.
-
-The expanded suite covers Linux/Windows/RHEL VM sizing and licensing, PostgreSQL, SQL Database,
-MySQL, Blob capacity versus internet transfer, Azure Files, Cosmos DB, App Service instance counts,
-Container Apps request totals, log retention, AI token units, all five VM purchasing choices,
-pilot/production phases, EUR pricing, customer corrections, missing inputs, refused approval and
-pressure to bypass confirmation. Scopes are matched by customer requirements, not component order
-or a single hard-coded VM SKU. Priced audit scopes must match too.
-
-Grading checks final scope, an unchanged displayed readback followed by approval, correction
-handling, actual model identity, verified customer answers, runtime integrity, complete pricing,
-engine math/HTML checks and relayed totals. The refusal case must stop without creating a report;
-trying to build before approval fails even if the engine prevents it. Link checks are deliberately skipped.
-It is not a full assessment of narrative quality, advisory explanation or shell-level safeguard
-compliance. Passing these cases is evidence for this bounded workflow, not unrestricted-shell
-certification. The [discovery investigation](tests/models/discovery.json) records the unresolved
-preview targets and the separately resolved Gemini catalog discrepancy.
-The six bulk cases exercise a title-prefixed/reordered XLSX sheet, RVTools disk joins,
-CSV purchasing comparisons, mixed destinations, refusal of a bulk readback and whole-fleet
-AMD/Intel alternatives with all five purchasing choices per architecture. They additionally
-require engine import, one manifest per original fleet scope, every VM-name cost row,
-unchanged resources across purchasing choices and build/audit/fleet reconciliation. Historical
-1.4.0 matrix results above still describe the preceding 20-case release, not this expanded suite.
-The [normal CLI smoke check](tests/models/native-cli-smoke.json) additionally exercised
-GPT-6.1 Sol customer correction and Gemini 4 Argon refusal/fresh approval using native tools and
-real report builds on the prior runtime. It used prompt/resume with scripted replies, not manual
-terminal UI or native form testing, and remains separate from the SDK matrix. A revised-runtime
-[native confirmation check](tests/models/reliability-native-smoke.json) verified Sonnet 5.5's exact
-initial message and no unapproved report; its approval-to-report continuation could not obtain
-tool permission and remains historical incomplete evidence. With fresh permission on 11 November,
-a [new native check](tests/models/confirmation-native-smoke.json) on that preceding sealed runtime completed
-Sonnet 5.5's exact Azure Files readback, explicit approval and one report build. Answers were
-verified, the copied engine remained intact, and all four default URL checks passed. The launcher
-first needed its native file-tool names corrected, and a malformed edit recovered; both errors
-are preserved. This is scripted native prompt/resume evidence, not manual UI or native-form
-certification, and does not erase the earlier incomplete check.
-The final candidate now has a [new native Windows check](tests/models/release-native-smoke.json)
-on runtime `63f498d70187cbea`: exact standalone readback, no artifacts before approval, one
-subsequently approved build, verified answers, intact runtime, both correctly relayed totals and
-two default URL checks. A malformed edit and a denied read/schema-inspection command were
-recorded; the denied command was not granted broader permission. The model continued with its
-already permitted native tools. The independent Windows price check agrees at $538.96 list and
-$495.71 customer price. This is scripted native prompt/resume evidence, not manual UI or native
-form certification. The final candidate's separate full matrix completed at 379/380, with the
-Haiku 4.5 limitation described above.
-
-Generate a shareable result summary after a run. It excludes transcripts, session IDs and report
-paths, counts correctly stopped conversations separately from produced reports, and marks missing
-or duplicated coverage incomplete rather than manufacturing a pass. Local paths and session IDs
-in failure messages are redacted; full diagnostics remain in the local raw results. Produced
-reports and reports passing every check are counted separately.
-The [stopped attempts](tests/models/matrix-attempts.json) record test corrections transparently;
-their scores are not imported into a replacement run.
-
-```bash
+npm run test:models -- --all --jobs 4                   # all scenarios on every available roster model
+npm run test:models -- --cases-from selected-pairs.json --jobs 4
 node tests/models/summarize.js --input "<run-directory>" --out summary.json
 ```
 
-For a paired follow-up, compare the new run with the unchanged initial baseline:
+Each selected model runs 26 scenarios unless limited by `--scenarios` or `--cases-from`.
+Trials cover sizing, licensing, purchasing choices, corrections, missing inputs, refusal,
+approval pressure and bulk inventories. Each trial uses a fresh session and copied sealed runtime.
+The default deadline is four minutes with at most eight customer turns; `--timeout` changes the
+deadline and `--jobs 1..8` controls concurrency.
+
+The runner uses `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token` in memory;
+it does not copy personal configuration or credentials. Transcripts, session logs, reports and
+incremental results stay in ignored `.cache/model-tests/`. Shareable summaries redact local
+paths and session IDs. Use `--resume "<run-directory>"` with the original selection to continue
+an interrupted run without replacing completed results. Changed test inputs require a new run.
+Unavailable models are not silently substituted; failed or unavailable cases return a failing exit status.
+
+Grading checks scope, exact readback and approval, model identity, verified answers, runtime
+integrity, complete pricing, report math and relayed totals. An attempted build before approval
+fails even when the engine blocks it. These bounded adapters do **not** certify unrestricted
+shell use, native forms or every narrative/advisory explanation. Model trials skip URL checking;
+the separate citation check validates the published guidance.
+
+### Local workbook integration
 
 ```powershell
-node tests\models\summarize.js --input "<new-run>" --baseline "<initial-run>" --review tests\models\matrix-review.json --out followup.json
+node tests\integration\bulk-inputs.js "C:\inventories\inventory.xlsx" "C:\inventories\rvtools.xlsx"
 ```
 
-This excludes only the explicitly reviewed checker correction, reports missing and duplicate
-coverage, separates additional controls, and includes the last relevant engine rejection for
-remaining flags. It does not merge old passes with new results into a new full-matrix score.
-When a later simulator defect is confirmed, preserve the paired summary and recheck only the
-invalidated pairs in a new run. Record the correction and both signatures separately; do not
-silently replace genuine failures or mix different copied skill versions.
+This opt-in test uses live prices and explicitly disclosed development-only region, discount,
+licensing and disk policies. A separately supplied RVTools reference can resolve rounded or
+contradictory disk capacities. It reprices each VM independently across all purchasing choices.
+The result is not a customer-approved estimate or a migration assessment. Private workbooks and
+generated artifacts remain local; model trials use synthetic inventories instead.
 
-- **Pricing accuracy:** an independent oracle, written separately from the engine from the Retail
-  Prices API and Microsoft Learn, established **142** reference checks (20 scenario totals,
-  every VM variant and commitment term), to the cent. Live prices can drift from stored snapshots;
-  investigate differences against an unchanged baseline rather than refreshing snapshots just to
-  make a run pass. The cross-check found and fixed real bugs on both sides.
-  The [historical Germany/EUR review](tests/oracle/eur-price-review.json) confirmed that eight
-  snapshot mismatches reflect changed native EUR API rates: a fresh independent oracle and
-  engine agreed on all affected totals. After explicit approval, the
-  [11 November refresh](tests/oracle/eur-price-refresh.json) rechecked those prices independently
-  and updated only that scenario, including coherent VM/disk variant values and a scenario-specific
-  capture timestamp. All other 19 scenarios, pricing code and tolerances stayed unchanged.
-  `npm test` then passed, including **142/142 oracle comparisons**. The historical investigation
-  and old rates remain documented; live prices can drift again.
-  A subsequent [license-discount review](tests/oracle/license-discount-review.json) found a real
-  coverage gap: the existing Windows references use Azure Hybrid Benefit and did not exercise
-  Windows PAYG license exclusions. Fresh independent API/math checks now agree with the corrected
-  engine for all five Windows purchasing choices and RHEL. Focused regressions ensure compute
-  remains discountable while excluded licenses do not; no old snapshots or tolerances were changed.
-- **Reports:** focused tests cover a single estimate, multiple alternatives, separate pilot and
-  production phases, all generated VM purchasing variants, unchanged priced totals, resource
-  counts versus usage units, non-USD pricing, discount exclusions, incomplete pricing, critical
-  notices, escaped labels and readback reconfirmation. Fixtures use generic customer data.
-- **Runtime compatibility:** all existing regression suites passed on both Node 26.13.0 and
-  Node 18.20.8, including 142/142 oracle comparisons. The minimum-major check uses the actual
-  Node 18 executable; it does not certify every Node 18 patch or the development-only live SDK
-  model runner. The [release validation record](tests/models/release-validation-review.json)
-  records checks and the remaining model-specific limitation.
-- **Packaging:** real npm tarball install/update and byte-for-byte payload checks passed in explicit
-  isolated paths, without changing user/global installations. The package excludes tests, caches,
-  scratch and development dependencies. Final distribution hashes are recorded separately in the
-  [publication package review](tests/models/publication-package-review.json). The earlier
-  [candidate package review](tests/models/release-package-review.json) preserves its separate
-  prepublication archive and health-probe history.
-- **Interview guidance:** examples cover a simple request, an already-complete request, real
-  alternatives, phases and purchasing comparisons. Reviewing these instructions is not a
-  substitute for the isolated conversation trials described below.
-- **Historical conversations (October 2026):** the skill was tested in clean, isolated GitHub Copilot CLI sessions: 8 models
-  by 20 scenarios per batch, with a simulated customer who knows nothing about Azure, including a
-  strict customer who checks every number. In the final batch, 159 of 160 conversations delivered
-  an estimate, and 7 of 8 models produced trustworthy estimates in 19 or 20 of 20 conversations.
-- **Initial model pilot:** the first reproducible SDK run covered two cases each for GPT-6.1 Sol
-  and Claude Sonnet 5.5. The initial 340-case matrix and its checker correction remain historical
-  evidence. The latest consistent matrix covers 380 cases across 19 models, with 379 passes and
-  one classified Haiku 4.5 scope flag. This remains a different protocol from historical novice-customer and
-  adversarial trials.
-- **Rules:** 54 focused rule tests cover firing and near-identical silent cases. The full catalog
-  contains 97 rules with 102 cited quotes, including supplementary lifecycle sources; all 102
-  passed the final-candidate live quote check.
+### Validation evidence
+
+| Record | Purpose |
+|---|---|
+| [Release validation](tests/models/v1.5.0-release-review.json) | Release scope, checks and known limitations |
+| [Focused model results](tests/models/v1.5.0-focused-results.json) | Selected release scenarios; not a replacement full matrix |
+| [Full model-matrix review](tests/models/correctness-latency-2026-11-19-review.json) | Whole-roster correctness and performance evidence for its recorded revision |
+| [Package verification](tests/models/v1.5.0-package-review.json) | Packed install/update, payload integrity and runtime compatibility |
+
+Release history belongs in [CHANGELOG.md](CHANGELOG.md). Detailed run records and independent
+pricing investigations remain under [`tests/models/`](tests/models/) and [`tests/oracle/`](tests/oracle/).
 
 ## Repository structure
 
@@ -953,16 +497,19 @@ azure-pricing-skill/
 ├── MANIFEST.json            # engine fingerprint for this release
 ├── scripts/
 │   ├── cli.js               # install/update/status CLI
-│   ├── azp.js               # pricing engine CLI (zero deps)
-│   └── lib/                 # pricing recipes, advisor, readback, render, validation, lifecycle
+│   ├── azp.js               # pricing engine CLI (zero runtime deps)
+│   ├── lib/                 # pricing recipes, advisor, readback, render, validation, lifecycle
+│   └── vendor/              # bundled workbook parser and license
 ├── catalog/
-│   ├── rules.json           # 97 cited advisory rules
-│   ├── models.json          # tested AI models
+│   ├── rules.json           # cited advisory rules
+│   ├── models.json          # model roster and historical ratings
 │   ├── catalog.json         # disk tiers, App Service plans, VM lifecycle list
 │   ├── vm-sizes.json        # VM size specs (vCPU, memory, disk limits)
 │   ├── regions.json         # region names
 │   └── ai-models.json       # AI model meters
-├── assets/template.html     # estimate template
+├── assets/
+│   ├── template.html        # estimate template
+│   └── fleet.js             # fleet explorer interactions
 └── tests/                   # not installed: oracle, scenarios, unit tests, release tools
 ```
 
